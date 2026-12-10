@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#050914">
-  <meta name="description" content="Connexion à GENESIX, votre messagerie moderne.">
+  <meta name="description" content="Connexion à GENESIX avec votre adresse e-mail et mot de passe.">
   <title>Connexion — GENESIX</title>
 
   <style>
@@ -131,12 +131,7 @@
       margin-bottom: 9px;
     }
 
-    .phone-group {
-      display: flex;
-      gap: 9px;
-    }
-
-    select, input {
+    input {
       width: 100%;
       height: 53px;
       border: 1px solid var(--border);
@@ -144,23 +139,51 @@
       border-radius: 13px;
       background: var(--input);
       color: var(--text);
-      padding: 0 13px;
+      padding: 0 14px;
       font-size: 15px;
     }
 
-    select {
-      width: 112px;
-      flex-shrink: 0;
+    input::placeholder {
+      color: var(--muted);
+      opacity: .8;
     }
 
-    select option { color: #111; }
-
-    input:focus, select:focus {
+    input:focus {
       border-color: var(--cyan);
       box-shadow: 0 0 0 3px rgba(0,212,255,.09);
     }
 
     .field { margin-bottom: 19px; }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 65px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 8px 3px;
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      margin-top: -7px;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
 
     .primary {
       width: 100%;
@@ -178,18 +201,6 @@
 
     .primary:active { transform: scale(.98); }
     .primary:disabled { opacity: .6; cursor: not-allowed; }
-
-    .secondary {
-      margin-top: 12px;
-      width: 100%;
-      height: 48px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      color: var(--text);
-      background: transparent;
-      font-weight: bold;
-      cursor: pointer;
-    }
 
     .message {
       display: none;
@@ -214,8 +225,6 @@
       border: 1px solid rgba(0,220,120,.2);
     }
 
-    .otp-section { display: none; }
-
     .links {
       text-align: center;
       margin-top: 22px;
@@ -235,6 +244,7 @@
       justify-content: center;
       gap: 10px;
       margin-top: 20px;
+      flex-wrap: wrap;
     }
 
     .theme-switch button {
@@ -257,7 +267,6 @@
     @media(max-width:360px) {
       .card { padding: 23px 16px; }
       .brand h1 { font-size: 25px; }
-      select { width: 100px; }
     }
   </style>
 </head>
@@ -273,51 +282,56 @@
 
     <section class="card">
       <h2>Bienvenue !</h2>
+
       <p class="description">
-        Connectez-vous avec votre numéro de téléphone pour accéder à votre espace GENESIX.
+        Connectez-vous avec votre adresse e-mail et votre mot de passe
+        pour accéder à votre espace GENESIX.
       </p>
 
-      <div id="phoneSection">
+      <form id="loginForm">
+
         <div class="field">
-          <label for="phone">Numéro de téléphone</label>
-          <div class="phone-group">
-            <select id="countryCode">
-              <option value="+243" selected>🇨🇩 +243</option>
-              <option value="+242">🇨🇬 +242</option>
-              <option value="+33">🇫🇷 +33</option>
-              <option value="+1">🇺🇸 +1</option>
-              <option value="+32">🇧🇪 +32</option>
-              <option value="+44">🇬🇧 +44</option>
-              <option value="+27">🇿🇦 +27</option>
-              <option value="+254">🇰🇪 +254</option>
-              <option value="+256">🇺🇬 +256</option>
-              <option value="+255">🇹🇿 +255</option>
-            </select>
-            <input id="phone" type="tel" inputmode="numeric"
-              placeholder="812345678" autocomplete="tel-national">
+          <label for="email">Adresse e-mail / Gmail</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="exemple@gmail.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+
+          <div class="password-wrap">
+            <input
+              id="password"
+              type="password"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              class="toggle-password"
+              id="togglePassword"
+            >
+              Afficher
+            </button>
           </div>
         </div>
 
-        <button class="primary" id="sendCode">
-          Recevoir le code SMS
-        </button>
-      </div>
+        <a class="forgot" href="forgot-password.html">
+          Mot de passe oublié ?
+        </a>
 
-      <div class="otp-section" id="otpSection">
-        <div class="field">
-          <label for="otp">Code de vérification</label>
-          <input id="otp" type="text" inputmode="numeric"
-            maxlength="6" placeholder="Entrez les 6 chiffres">
-        </div>
-
-        <button class="primary" id="verifyCode">
-          Vérifier et se connecter
+        <button class="primary" type="submit" id="loginButton">
+          Se connecter
         </button>
 
-        <button class="secondary" id="changePhone">
-          Modifier le numéro
-        </button>
-      </div>
+      </form>
 
       <div id="message" class="message"></div>
 
@@ -330,24 +344,22 @@
     </section>
 
     <div class="theme-switch">
-      <button onclick="setTheme('dark')">🌌 Bleu nuit</button>
-      <button onclick="setTheme('white')">☀️ Blanc</button>
-      <button onclick="setTheme('black')">⚫ Noir</button>
+      <button type="button" onclick="setTheme('dark')">🌌 Bleu nuit</button>
+      <button type="button" onclick="setTheme('white')">☀️ Blanc</button>
+      <button type="button" onclick="setTheme('black')">⚫ Noir</button>
     </div>
 
     <footer>© 2026 GENESIX · Jason Aloma 🇨🇩</footer>
+
   </main>
 
-  <div id="recaptcha-container"></div>
-
   <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { initializeApp, getApps, getApp }
+      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
     import {
       getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
+      signInWithEmailAndPassword,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
@@ -361,154 +373,109 @@
       measurementId: "G-9WG19JG7RC"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length
+      ? getApp()
+      : initializeApp(firebaseConfig);
+
     const auth = getAuth(app);
 
-    const phoneSection = document.getElementById("phoneSection");
-    const otpSection = document.getElementById("otpSection");
-    const phoneInput = document.getElementById("phone");
-    const countryCode = document.getElementById("countryCode");
-    const otpInput = document.getElementById("otp");
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
     const message = document.getElementById("message");
-    const sendButton = document.getElementById("sendCode");
-    const verifyButton = document.getElementById("verifyCode");
-
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
+    const togglePassword = document.getElementById("togglePassword");
 
     function showMessage(text, type = "error") {
       message.textContent = text;
       message.className = "message " + type;
     }
 
-    function clearMessage() {
-      message.textContent = "";
+    function translateError(code) {
+      const errors = {
+        "auth/invalid-email": "L'adresse e-mail n'est pas valide.",
+        "auth/user-not-found": "Aucun compte ne correspond à cette adresse e-mail.",
+        "auth/wrong-password": "Mot de passe incorrect.",
+        "auth/invalid-credential": "Adresse e-mail ou mot de passe incorrect.",
+        "auth/user-disabled": "Ce compte a été désactivé.",
+        "auth/too-many-requests": "Trop de tentatives. Réessayez plus tard.",
+        "auth/network-request-failed": "Problème de connexion Internet.",
+        "auth/operation-not-allowed": "La connexion par e-mail et mot de passe n'est pas activée dans Firebase."
+      };
+
+      return errors[code] || "Une erreur est survenue. Réessayez.";
+    }
+
+    togglePassword.addEventListener("click", () => {
+      const hidden = passwordInput.type === "password";
+
+      passwordInput.type = hidden ? "text" : "password";
+      togglePassword.textContent = hidden ? "Masquer" : "Afficher";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
       message.className = "message";
-    }
+      message.textContent = "";
 
-    function normalizePhone() {
-      let number = phoneInput.value.replace(/\D/g, "");
-      const code = countryCode.value;
-
-      if (code === "+243" && number.startsWith("0")) {
-        number = number.substring(1);
-      }
-
-      return code + number;
-    }
-
-    async function createRecaptcha() {
-      if (recaptchaVerifier) {
-        try { await recaptchaVerifier.clear(); } catch {}
-      }
-
-      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-        size: "invisible",
-        callback: () => {}
-      });
-
-      await recaptchaVerifier.render();
-    }
-
-    sendButton.addEventListener("click", async () => {
-      clearMessage();
-
-      const phone = normalizePhone();
-
-      if (phoneInput.value.trim().length < 7) {
-        showMessage("Veuillez entrer un numéro de téléphone valide.");
+      if (!email || !password) {
+        showMessage("Veuillez remplir tous les champs.");
         return;
       }
 
-      sendButton.disabled = true;
-      sendButton.textContent = "Envoi en cours...";
+      loginButton.disabled = true;
+      loginButton.textContent = "Connexion en cours...";
 
       try {
-        await createRecaptcha();
+        await signInWithEmailAndPassword(auth, email, password);
 
-        confirmationResult = await signInWithPhoneNumber(
-          auth,
-          phone,
-          recaptchaVerifier
+        showMessage(
+          "Connexion réussie ! Ouverture de GENESIX...",
+          "success"
         );
 
-        phoneSection.style.display = "none";
-        otpSection.style.display = "block";
-        showMessage("Code SMS envoyé à " + phone, "success");
-      } catch (error) {
-        console.error(error);
-        showMessage("Impossible d'envoyer le code. Vérifiez le numéro et la configuration Firebase. (" + error.code + ")");
-        if (recaptchaVerifier) {
-          try { await recaptchaVerifier.clear(); } catch {}
-          recaptchaVerifier = null;
-        }
-      } finally {
-        sendButton.disabled = false;
-        sendButton.textContent = "Recevoir le code SMS";
-      }
-    });
-
-    verifyButton.addEventListener("click", async () => {
-      clearMessage();
-
-      const code = otpInput.value.trim();
-
-      if (!confirmationResult) {
-        showMessage("Demandez d'abord un code SMS.");
-        return;
-      }
-
-      if (!/^\d{6}$/.test(code)) {
-        showMessage("Entrez le code de vérification à 6 chiffres.");
-        return;
-      }
-
-      verifyButton.disabled = true;
-      verifyButton.textContent = "Vérification...";
-
-      try {
-        const result = await confirmationResult.confirm(code);
-
-        showMessage("Connexion réussie. Ouverture de vos discussions...", "success");
-
-        setTimeout(() => {
-          window.location.href = "discussions.html";
-        }, 900);
+        window.location.replace("discussions.html");
 
       } catch (error) {
-        console.error(error);
-        showMessage("Code incorrect ou expiré. Veuillez réessayer.");
+        console.error("GENESIX LOGIN:", error);
+        showMessage(translateError(error.code));
       } finally {
-        verifyButton.disabled = false;
-        verifyButton.textContent = "Vérifier et se connecter";
+        loginButton.disabled = false;
+        loginButton.textContent = "Se connecter";
       }
     });
 
-    document.getElementById("changePhone").addEventListener("click", () => {
-      confirmationResult = null;
-      otpInput.value = "";
-      otpSection.style.display = "none";
-      phoneSection.style.display = "block";
-      clearMessage();
-    });
-
-    onAuthStateChanged(auth, user => {
-      if (user) {
-        // L'utilisateur déjà connecté pourra accéder aux discussions.
-      }
-    });
-  </script>
-
-  <script>
-    function setTheme(theme) {
+    // Thèmes
+    window.setTheme = function(theme) {
       document.body.classList.remove("white", "black");
-      if (theme === "white") document.body.classList.add("white");
-      if (theme === "black") document.body.classList.add("black");
+
+      if (theme === "white") {
+        document.body.classList.add("white");
+      }
+
+      if (theme === "black") {
+        document.body.classList.add("black");
+      }
+
       localStorage.setItem("genesix_theme", theme);
-    }
+    };
 
     const savedTheme = localStorage.getItem("genesix_theme");
-    if (savedTheme) setTheme(savedTheme);
+
+    if (savedTheme) {
+      window.setTheme(savedTheme);
+    }
+
+    // Vérifier la session existante
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace("discussions.html");
+      }
+    });
   </script>
 </body>
 </html>
