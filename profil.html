@@ -1,162 +1,584 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050914">
-<title>GENESIX — Mon profil</title>
-<style>
-:root{--bg:#050914;--surface:#0b1425;--surface2:#101e34;--text:#f4f8ff;--muted:#8293ad;--primary:#00cfff;--border:rgba(0,207,255,.15)}
-body.white{--bg:#f3f6fb;--surface:#fff;--surface2:#edf1f7;--text:#142033;--muted:#77849a;--primary:#087bdb;--border:#e0e6ef}
-body.black{--bg:#000;--surface:#101010;--surface2:#1b1b1b;--text:#fff;--muted:#999;--primary:#00cfff;--border:#292929}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button{font-family:inherit;cursor:pointer}
-.app{max-width:650px;margin:auto;padding-bottom:100px}
-header{height:75px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:10}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#006dff,#00d4ff);display:grid;place-items:center;color:#fff;font-size:25px;font-weight:bold}
-h1{font-size:20px;letter-spacing:1px}h1 span{color:var(--primary)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.3px;margin-top:4px}
-.header-actions{display:flex;gap:8px}.icon-btn{height:42px;width:42px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:13px;font-size:19px;position:relative}
-.dot{position:absolute;right:7px;top:6px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;border:1px solid var(--surface)}
-.cover{height:165px;background:linear-gradient(120deg,#002b76,#006dff,#00cfff);position:relative;overflow:hidden}
-.cover:before{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff30;border-radius:50%;right:-65px;top:-115px}
-.cover:after{content:"GENESIX";position:absolute;left:20px;bottom:18px;font-size:29px;font-weight:bold;letter-spacing:5px;color:#ffffff30}
-.profile-card{position:relative;margin:-53px 15px 16px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:20px;text-align:center}
-.avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid var(--surface);margin-top:-68px;background:var(--surface2)}
-.name{font-size:23px;margin-top:12px}.member{font-size:10px;color:var(--primary);margin-top:7px}.bio{font-size:13px;color:var(--muted);line-height:1.6;margin:13px auto}.location{font-size:11px;color:var(--muted)}
-.profile-actions{display:flex;gap:9px;margin-top:17px}.action-btn{flex:1;padding:11px 5px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);color:var(--text);font-size:11px}.action-btn span{display:block;font-size:19px;margin-bottom:5px}.action-btn.highlight{background:linear-gradient(120deg,#006dff,#00cfff);color:#fff;border:0;font-weight:bold}
-.section{margin:15px;background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:16px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-title h3{font-size:14px}.section-title span{font-size:10px;color:var(--primary)}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.info{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0}.info .emoji{font-size:19px;margin-bottom:8px}.info label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.info strong{font-size:12px;overflow-wrap:anywhere}
-.feature{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}.feature:last-child{border-bottom:0}.feature-icon{width:42px;height:42px;flex-shrink:0;border-radius:13px;background:var(--surface2);display:grid;place-items:center;font-size:20px}.feature-content{flex:1;min-width:0}.feature-content strong{font-size:12px;display:block}.feature-content small{font-size:10px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}.arrow{color:var(--muted);font-size:18px}
-.boost{background:linear-gradient(120deg,#17245b,#075bb3,#00a6c9);border:0;color:#fff}.boost h3{font-size:16px;margin-bottom:7px}.boost p{font-size:11px;line-height:1.6;color:#e1f7ff}.boost button{margin-top:13px;padding:11px 15px;background:#fff;color:#0063b7;border:0;border-radius:10px;font-weight:bold;font-size:11px}
-.logout-btn{width:100%;padding:15px;border:0;border-radius:13px;background:#ff4757;color:#fff;font-weight:bold;font-size:13px;margin-top:5px}
-.footer{text-align:center;padding:20px;color:var(--muted);font-size:10px;line-height:1.8}.footer strong{color:var(--primary)}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;min-height:76px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:10;padding:10px 3px calc(10px + env(safe-area-inset-bottom))}.nav-item{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px}.nav-item b{font-size:21px}.nav-item.active{color:var(--primary)}
-@media(max-width:370px){.info-grid{grid-template-columns:1fr}.name{font-size:20px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050914">
+  <title>Mon profil — GENESIX</title>
+
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1426;
+      --card: rgba(15,29,52,.9);
+      --text: #f5f9ff;
+      --muted: #91a3bd;
+      --cyan: #00d4ff;
+      --blue: #0077ff;
+      --border: rgba(0,212,255,.17);
+      --input: #101e34;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 10% 0%,rgba(0,119,255,.17),transparent 38%),
+        var(--bg);
+      font-family: Arial,sans-serif;
+      padding-bottom: 90px;
+    }
+
+    body.white {
+      --bg: #eef3fa;
+      --panel: #fff;
+      --card: #fff;
+      --text: #14243b;
+      --muted: #738198;
+      --border: rgba(0,119,255,.18);
+      --input: #edf2f9;
+    }
+
+    body.black {
+      --bg: #000;
+      --panel: #090909;
+      --card: #101010;
+      --text: #fff;
+      --muted: #aaa;
+      --border: #252525;
+      --input: #191919;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 19px;
+      letter-spacing: 1px;
+    }
+
+    header h1 span { color: var(--cyan); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--input);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      padding: 18px 15px;
+      margin: auto;
+    }
+
+    .profile-card {
+      position: relative;
+      overflow: hidden;
+      padding: 25px 18px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      text-align: center;
+      background: var(--card);
+      box-shadow: 0 15px 40px rgba(0,0,0,.17);
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      height: 130px;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(120deg,rgba(0,119,255,.32),rgba(0,212,255,.09));
+    }
+
+    .avatar {
+      position: relative;
+      width: 105px;
+      height: 105px;
+      margin: 10px auto 15px;
+      border-radius: 50%;
+      border: 4px solid var(--panel);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 37px;
+      font-weight: bold;
+      background: linear-gradient(135deg,#0068ed,#00d4ff);
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,212,255,.2);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-card h2 {
+      font-size: 22px;
+      margin-bottom: 7px;
+    }
+
+    .phone {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 13px;
+      padding: 7px 12px;
+      border-radius: 30px;
+      color: #37e69b;
+      background: rgba(32,223,145,.09);
+      font-size: 11px;
+    }
+
+    .status i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #20df91;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding: 20px 17px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: var(--card);
+    }
+
+    .section h3 {
+      font-size: 15px;
+      margin-bottom: 17px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .info-value {
+      max-width: 65%;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 95px;
+      padding: 13px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      color: var(--text);
+      background: var(--input);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    textarea:focus { border-color: var(--cyan); }
+
+    .primary {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 13px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(110deg,#0068ed,#00c9ef);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .danger {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      border: 1px solid rgba(255,70,70,.3);
+      border-radius: 12px;
+      color: #ff8585;
+      background: rgba(255,50,50,.08);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .message.success {
+      display: block;
+      color: #8fffc1;
+      background: rgba(0,220,120,.1);
+    }
+
+    .message.error {
+      display: block;
+      color: #ffaaaa;
+      background: rgba(255,50,50,.1);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 850px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-around;
+      padding: 11px 5px calc(11px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 10px;
+      min-width: 55px;
+    }
+
+    .nav-item span { font-size: 20px; }
+    .nav-item.active { color: var(--cyan); }
+
+    .loading {
+      padding: 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
 </head>
+
 <body>
-<div class="app">
-<header><div class="brand"><div class="logo">G</div><div><h1>GENE<span>SIX</span></h1><small>MON ESPACE PERSONNEL</small></div></div><div class="header-actions"><button class="icon-btn" onclick="location.replace('boostage-statut.html')" title="Booster mes statuts">🚀</button><button class="icon-btn" onclick="location.replace('notifications.html')" title="Notifications">🔔<span class="dot" id="notificationDot"></span></button><button class="icon-btn" onclick="location.replace('parametres.html')" title="Paramètres">⚙</button></div></header>
-<div class="cover"></div>
-<section class="profile-card">
-<img id="photoPreview" class="avatar" src="https://ui-avatars.com/api/?name=G&background=087bff&color=fff" alt="Photo de profil">
-<h2 class="name" id="profileName">Mon profil</h2>
-<p class="member">✦ MEMBRE GENESIX • <span id="usernameDisplay">@...</span></p>
-<p class="bio" id="profileBio">Bienvenue sur mon espace personnel GENESIX.</p>
-<p class="location">📍 <span id="profileCity">Ville non renseignée</span> • 💰 <b id="balanceDisplay" style="color:var(--primary)">0 FC</b> • ⭐ <b id="pointsDisplay">0</b> pts</p>
-<div class="profile-actions">
-<button class="action-btn" onclick="location.replace('parametres.html')"><span>✏️</span>Modifier</button>
-<button class="action-btn highlight" onclick="location.replace('statut.html')"><span>🚀</span>Booster statut</button>
-<button class="action-btn" onclick="location.replace('discussions.html')"><span>💬</span>Messages</button>
-</div>
-</section>
-<section class="section"><div class="section-title"><h3>👤 À propos de moi</h3><span>MES INFORMATIONS</span></div>
-<div class="info-grid">
-<div class="info"><div class="emoji">🎂</div><label>Anniversaire</label><strong id="birthday">Non renseigné</strong></div>
-<div class="info"><div class="emoji">🌍</div><label>Pays</label><strong id="country">Non renseigné</strong></div>
-<div class="info"><div class="emoji">🏙️</div><label>Ville</label><strong id="city">Non renseignée</strong></div>
-<div class="info"><div class="emoji">👤</div><label>Sexe</label><strong id="sex">Non renseigné</strong></div>
-<div class="info"><div class="emoji">💼</div><label>Profession</label><strong id="job">Non renseignée</strong></div>
-<div class="info"><div class="emoji">🎓</div><label>Études</label><strong id="education">Non renseignées</strong></div>
-<div class="info"><div class="emoji">❤️</div><label>Situation</label><strong id="relationship">Non renseignée</strong></div>
-<div class="info"><div class="emoji">🗣️</div><label>Langues</label><strong id="languages">Non renseignées</strong></div>
-<div class="info"><div class="emoji">🎨</div><label>Centres d'intérêt</label><strong id="interests">Non renseignés</strong></div>
-<div class="info"><div class="emoji">📅</div><label>Membre depuis</label><strong id="joined">Membre GENESIX</strong></div>
-</div></section>
-<section class="section boost"><h3>🚀 Boostage de statut GENESIX</h3><p>Donne plus de visibilité à tes statuts et découvre les possibilités de promotion sur GENESIX.</p><button onclick="location.replace('statut.html')">Découvrir le boostage →</button></section>
-<section class="section"><div class="section-title"><h3>✨ Mon espace personnel</h3><span>RACCOURCIS</span></div>
-<a class="feature" href="discussions.html"><div class="feature-icon">💬</div><div class="feature-content"><strong>Mes discussions</strong><small>Retrouver toutes tes conversations.</small></div><span class="arrow">›</span></a>
-<a class="feature" href="statut.html"><div class="feature-icon">◉</div><div class="feature-content"><strong>Mes statuts</strong><small>Publier et consulter les statuts de tes contacts.</small></div><span class="arrow">›</span></a>
-<a class="feature" href="contacts.html"><div class="feature-icon">👥</div><div class="feature-content"><strong>Mes contacts</strong><small>Retrouver les personnes sur GENESIX.</small></div><span class="arrow">›</span></a>
-<a class="feature" href="recharge.html"><div class="feature-icon">📥</div><div class="feature-content"><strong>Recharger mon solde</strong><small>Ajouter des FC à ton compte GENESIX.</small></div><span class="arrow">›</span></a>
-<a class="feature" href="retrait.html"><div class="feature-icon">📤</div><div class="feature-content"><strong>Retirer</strong><small>Retirer tes gains vers Mobile Money.</small></div><span class="arrow">›</span></a>
-<a class="feature" href="parametres.html"><div class="feature-icon">⚙️</div><div class="feature-content"><strong>Paramètres de mon profil</strong><small>Modifier mes informations et gérer ma visibilité.</small></div><span class="arrow">›</span></a>
-<button class="logout-btn" id="logoutBtn">🚪 Se déconnecter</button>
-</section>
-<div class="footer"><strong>GENESIX</strong> · CONNECTÉS SANS LIMITES<br>Créé par Jason Aloma 🇨🇩<br>Kinshasa · RDC</div>
-</div>
+
+<header>
+  <button class="icon-btn" onclick="location.href='discussions.html'">←</button>
+  <h1>MON <span>PROFIL</span></h1>
+  <button class="icon-btn" id="themeButton">◐</button>
+</header>
+
+<main class="container">
+
+  <div id="loading" class="loading">
+    Chargement de votre profil...
+  </div>
+
+  <div id="profileContent" style="display:none">
+
+    <section class="profile-card">
+      <div class="avatar" id="avatar">G</div>
+      <h2 id="fullName">Utilisateur GENESIX</h2>
+      <p class="phone" id="phone">Chargement...</p>
+      <div class="status"><i></i> Compte GENESIX</div>
+    </section>
+
+    <section class="section">
+      <h3>Informations personnelles</h3>
+
+      <div class="info-row">
+        <span class="info-label">Nom</span>
+        <span class="info-value" id="nom">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Post-nom</span>
+        <span class="info-value" id="postnom">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Prénom</span>
+        <span class="info-value" id="prenom">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Pays</span>
+        <span class="info-value" id="pays">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Date de naissance</span>
+        <span class="info-value" id="birth">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Téléphone</span>
+        <span class="info-value" id="telephone">—</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Identifiant GENESIX</span>
+        <span class="info-value" id="uid">—</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>Ma biographie</h3>
+      <textarea id="bio" maxlength="200"
+        placeholder="Parlez un peu de vous..."></textarea>
+
+      <button class="primary" id="saveBio">
+        Enregistrer ma biographie
+      </button>
+
+      <div id="message" class="message"></div>
+    </section>
+
+    <section class="section">
+      <h3>Paramètres du compte</h3>
+
+      <button class="primary" onclick="location.href='discussions.html'">
+        Retour aux discussions
+      </button>
+
+      <button class="danger" id="logoutButton">
+        ↪ Se déconnecter
+      </button>
+    </section>
+
+  </div>
+</main>
+
 <nav class="bottom-nav">
-<a class="nav-item" href="discussions.html"><b>💬</b>Messages</a>
-<a class="nav-item" href="statut.html"><b>◉</b>Statuts</a>
-<a class="nav-item" href="appels.html"><b>☎</b>Appels</a>
-<a class="nav-item" href="contacts.html"><b>♧</b>Contacts</a>
-<a class="nav-item active" href="profil.html"><b>◎</b>Profil</a>
+  <a class="nav-item" href="discussions.html">
+    <span>💬</span>Messages
+  </a>
+  <a class="nav-item" href="contacts.html">
+    <span>👥</span>Contacts
+  </a>
+  <a class="nav-item" href="appels.html">
+    <span>📞</span>Appels
+  </a>
+  <a class="nav-item active" href="profil.html">
+    <span>👤</span>Profil
+  </a>
 </nav>
 
-<script>
-const theme=localStorage.getItem("genesix_theme")||"dark";
-if(["white","black"].includes(theme))document.body.classList.add(theme);
-</script>
-
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
-  authDomain: "genesix-81b12.firebaseapp.com",
-  databaseURL: "https://genesix-81b12-default-rtdb.firebaseio.com",
-  projectId: "genesix-81b12",
-  storageBucket: "genesix-81b12.firebasestorage.app",
-  messagingSenderId: "510952368030",
-  appId: "1:510952368030:web:f4eafb07b6504008a4588f",
-  measurementId: "G-9WG19JG7RC"
-};
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-const $ = id => document.getElementById(id);
-function put(id, value){ $(id).textContent = value || "Non renseigné"; }
-let myUid = null;
+  import {
+    getDatabase,
+    ref,
+    get,
+    update
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-onAuthStateChanged(auth, async (user) => {
-  if(!user){ location.replace("login.html"); return; }
-  myUid = user.uid;
-  try{
-    const snap = await get(ref(db, "users/" + myUid));
-    const p = snap.exists() ? snap.val() : {};
-    const fullName = p.name || [p.prenom||p.firstName, p.nom||p.lastName].filter(Boolean).join(" ") || "Utilisateur GENESIX";
-    $("profileName").textContent = fullName;
-    $("usernameDisplay").textContent = p.username ? "@" + p.username : "@genesix";
-    $("profileBio").textContent = p.bio || "Bienvenue sur mon espace personnel GENESIX.";
-    $("profileCity").textContent = p.ville || p.city || "Ville non renseignée";
-    $("balanceDisplay").textContent = (p.balance || 0).toLocaleString("fr-FR") + " FC";
-    $("pointsDisplay").textContent = p.points || 0;
-    $("photoPreview").src = p.photo || p.photoURL || "https://ui-avatars.com/api/?name=" + encodeURIComponent(fullName) + "&background=087bff&color=fff";
-    $("photoPreview").addEventListener("error", () => { $("photoPreview").src = "https://ui-avatars.com/api/?name=G&background=087bff&color=fff"; });
-    put("birthday", p.birthDate || p.dateNaissance);
-    put("country", p.pays || p.country);
-    put("city", p.ville || p.city);
-    put("sex", p.gender || p.sexe);
-    put("job", p.profession || p.job);
-    put("education", p.education || p.etudes);
-    put("relationship", p.relationship || p.situation);
-    put("languages", Array.isArray(p.languages) ? p.languages.join(", ") : p.languages);
-    put("interests", Array.isArray(p.interests) ? p.interests.join(", ") : (p.interests || p.centresInteret));
-    if(p.createdAt) $("joined").textContent = new Date(p.createdAt).toLocaleDateString("fr-FR");
-    else $("joined").textContent = "Membre GENESIX";
-    const dot = $("notificationDot");
-    if(dot) dot.style.display = "none";
-  }catch(e){ console.error("Profil :", e); }
-});
+  const firebaseConfig = {
+    apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
+    authDomain: "genesix-81b12.firebaseapp.com",
+    databaseURL: "REMPLACE_PAR_TON_URL_REALTIME_DATABASE",
+    projectId: "genesix-81b12",
+    storageBucket: "genesix-81b12.firebasestorage.app",
+    messagingSenderId: "510952368030",
+    appId: "1:510952368030:web:f4eafb07b6504008a4588f",
+    measurementId: "G-9WG19JG7RC"
+  };
 
-$("logoutBtn").addEventListener("click", async () => {
-  if(!confirm("Se déconnecter de GENESIX ?")) return;
-  try{
-    if(myUid){
-      // En fond, sans attendre
-      update(ref(db, "users/" + myUid), { online: false, lastSeen: Date.now() }).catch(()=>{});
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  let currentUser = null;
+
+  const loading = document.getElementById("loading");
+  const content = document.getElementById("profileContent");
+  const message = document.getElementById("message");
+
+  function showMessage(text,type) {
+    message.textContent = text;
+    message.className = "message " + type;
+  }
+
+  function display(id,value) {
+    document.getElementById(id).textContent = value || "Non renseigné";
+  }
+
+  function getInitial(data) {
+    const name = data.prenom || data.nom || "G";
+    return name.charAt(0).toUpperCase();
+  }
+
+  async function loadProfile(user) {
+    const snapshot = await get(ref(db,"users/" + user.uid));
+
+    if (!snapshot.exists()) {
+      throw new Error("Votre profil n'existe pas dans la base de données.");
     }
-  }catch(e){}
-  // On ne met PLUS de flag genesix_just_logged_out, c'est lui qui te bloquait
-  await signOut(auth);
-  location.replace("login.html");
-});
+
+    const data = snapshot.val();
+
+    const fullName = data.nomComplet ||
+      [data.prenom,data.nom,data.postnom].filter(Boolean).join(" ");
+
+    display("fullName",fullName);
+    display("nom",data.nom);
+    display("postnom",data.postnom);
+    display("prenom",data.prenom);
+    display("pays",data.pays);
+    display("birth",data.dateNaissance);
+    display("telephone",user.phoneNumber || data.telephone);
+    display("uid",user.uid);
+
+    document.getElementById("phone").textContent =
+      user.phoneNumber || data.telephone || "";
+
+    document.getElementById("bio").value = data.bio || "";
+
+    const avatar = document.getElementById("avatar");
+
+    if (data.photo) {
+      const img = document.createElement("img");
+      img.src = data.photo;
+      img.alt = "Photo de profil";
+      avatar.replaceChildren(img);
+    } else {
+      avatar.textContent = getInitial(data);
+    }
+
+    loading.style.display = "none";
+    content.style.display = "block";
+  }
+
+  onAuthStateChanged(auth,async user => {
+    if (!user) {
+      location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+
+    try {
+      await loadProfile(user);
+    } catch (error) {
+      console.error(error);
+      loading.textContent = error.message;
+    }
+  });
+
+  document.getElementById("saveBio").addEventListener("click",async () => {
+    if (!currentUser) return;
+
+    const bio = document.getElementById("bio").value.trim();
+    const button = document.getElementById("saveBio");
+
+    button.disabled = true;
+    button.textContent = "Enregistrement...";
+
+    try {
+      await update(
+        ref(db,"users/" + currentUser.uid),
+        { bio: bio }
+      );
+
+      showMessage("Votre biographie a été enregistrée.","success");
+
+    } catch (error) {
+      console.error(error);
+      showMessage("Impossible d'enregistrer. Vérifiez vos règles Firebase.","error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Enregistrer ma biographie";
+    }
+  });
+
+  document.getElementById("logoutButton").addEventListener("click",async () => {
+    if (!confirm("Voulez-vous vraiment vous déconnecter ?")) return;
+
+    try {
+      await signOut(auth);
+      location.href = "login.html";
+    } catch (error) {
+      console.error(error);
+      showMessage("Erreur pendant la déconnexion.","error");
+    }
+  });
 </script>
+
+<script>
+  function applyTheme(theme) {
+    document.body.classList.remove("white","black");
+
+    if (theme === "white") document.body.classList.add("white");
+    if (theme === "black") document.body.classList.add("black");
+
+    localStorage.setItem("genesix_theme",theme);
+  }
+
+  document.getElementById("themeButton").addEventListener("click",() => {
+    const current = localStorage.getItem("genesix_theme") || "dark";
+
+    applyTheme(
+      current === "dark" ? "white" :
+      current === "white" ? "black" : "dark"
+    );
+  });
+
+  const savedTheme = localStorage.getItem("genesix_theme");
+  if (savedTheme) applyTheme(savedTheme);
+</script>
+
 </body>
 </html>
