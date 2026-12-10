@@ -1,209 +1,840 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#050914">
-<title>GENESIX — Discussions</title>
-<style>
-:root{--bg:#050914;--surface:#0b1425;--surface2:#101e34;--text:#f4f8ff;--muted:#8293ad;--primary:#00cfff;--border:rgba(0,207,255,.13)}
-body.white{--bg:#f3f6fb;--surface:#fff;--surface2:#edf1f7;--text:#142033;--muted:#77849a;--primary:#087bdb;--border:rgba(0,0,0,.08)}
-body.black{--bg:#000;--surface:#101010;--surface2:#1b1b1b;--text:#fff;--muted:#999;--primary:#00cfff;--border:#292929}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button,input{font-family:inherit}button{cursor:pointer}
-.app{max-width:650px;min-height:100vh;margin:auto;padding-bottom:110px}
-.header{position:sticky;top:0;z-index:10;padding:20px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#006dff,#00d4ff);color:#fff;font-size:25px;font-weight:bold}
-.brand h1{font-size:22px;letter-spacing:1px}.brand h1 span{color:var(--primary)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:4px}
-.actions{display:flex;gap:9px}.icon-btn{width:41px;height:41px;border-radius:13px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:19px}
-.heading{padding:25px 18px 17px}.heading h2{font-size:27px}.heading p{color:var(--muted);font-size:12px;margin-top:7px}
-.search{margin:0 18px 20px;height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
-.search span{font-size:21px;color:var(--primary)}.search input{width:100%;height:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:13px}.search input::placeholder{color:var(--muted)}
-.status-section{padding:0 18px 20px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-title h3{font-size:14px}.section-title a{color:var(--primary);text-decoration:none;font-size:12px}
-.status-empty{padding:17px;border:1px dashed var(--border);border-radius:15px;display:flex;align-items:center;gap:13px;color:var(--muted);font-size:12px;cursor:pointer}.status-add{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--primary);font-size:25px;border:1px solid var(--border);flex-shrink:0}
-.filters{display:flex;gap:9px;padding:0 18px 20px;overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{padding:9px 17px;border-radius:25px;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:12px;white-space:nowrap}.filter.active{background:linear-gradient(135deg,#0077ff,#00cfff);color:#fff;border:none}
-.list-header{padding:0 18px 14px;display:flex;justify-content:space-between;align-items:center}.list-header h3{font-size:15px}.list-header span{font-size:11px;color:var(--muted)}
-.chat-list{padding:0 13px}.chat{display:flex;align-items:center;gap:12px;padding:14px 7px;border-bottom:1px solid var(--border);cursor:pointer}.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;background:var(--surface2);flex-shrink:0}.chat-info{flex:1;min-width:0}.chat-top,.chat-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.chat-top{margin-bottom:7px}.chat-name{font-weight:bold;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.time{color:var(--muted);font-size:10px}.message{color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.unread{min-width:19px;height:19px;display:grid;place-items:center;background:var(--primary);color:#00121d;border-radius:20px;font-size:10px;padding:0 5px}
-.empty{display:none;text-align:center;padding:55px 25px 45px}.empty-icon{width:95px;height:95px;border-radius:30px;margin:0 auto 20px;display:grid;place-items:center;font-size:43px;color:var(--primary);background:var(--surface2);border:1px solid var(--border)}.empty h3{font-size:18px;margin-bottom:10px}.empty p{color:var(--muted);font-size:12px;line-height:1.8;max-width:280px;margin:auto}.empty button{margin-top:23px;border:none;border-radius:13px;padding:13px 22px;background:linear-gradient(135deg,#0077ff,#00cfff);color:#fff;font-weight:bold;font-size:12px}
-.loading{text-align:center;padding:45px 20px;color:var(--muted);font-size:12px}.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}@keyframes spin{to{transform:rotate(360deg)}}
-.fab{position:fixed;right:max(22px,calc((100vw - 610px)/2));bottom:98px;width:57px;height:57px;border:0;border-radius:19px;background:linear-gradient(135deg,#0077ff,#00d4ff);color:#fff;font-size:27px;box-shadow:0 8px 25px #008cff55;z-index:20}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;min-height:76px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:30;padding:10px 3px calc(10px + env(safe-area-inset-bottom))}.nav-item{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:10px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}.nav-item b{display:block;font-size:21px}.nav-item.active{color:var(--primary)}
-.overlay{display:none;position:fixed;inset:0;z-index:50;background:#0009;align-items:flex-end;justify-content:center}.overlay.show{display:flex}.menu{width:100%;max-width:650px;padding:25px 20px 35px;background:var(--surface);border-radius:25px 25px 0 0}.menu h3{margin-bottom:15px}.menu p{color:var(--muted);font-size:12px}.theme-options{display:flex;gap:10px;margin-top:17px}.theme-options button{flex:1;padding:15px 5px;border-radius:13px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}.menu-close{margin-top:15px;width:100%;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text)}
-.footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.9;padding:25px 10px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050914">
+  <title>Discussions — GENESIX</title>
+
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1426;
+      --card: rgba(15,29,52,.88);
+      --text: #f5f9ff;
+      --muted: #8fa3bf;
+      --cyan: #00d4ff;
+      --blue: #0077ff;
+      --border: rgba(0,212,255,.14);
+      --input: #101e34;
+      --green: #20df91;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(0,119,255,.14), transparent 35%),
+        var(--bg);
+      font-family: Arial, sans-serif;
+    }
+
+    body.white {
+      --bg: #eef3fa;
+      --panel: #fff;
+      --card: #fff;
+      --text: #14243b;
+      --muted: #738198;
+      --border: rgba(0,119,255,.16);
+      --input: #edf2f9;
+    }
+
+    body.black {
+      --bg: #000;
+      --panel: #090909;
+      --card: #101010;
+      --text: #fff;
+      --muted: #aaa;
+      --border: #252525;
+      --input: #191919;
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      width: 100%;
+      max-width: 850px;
+      min-height: 100vh;
+      margin: auto;
+      background: rgba(5,9,20,.25);
+      position: relative;
+      padding-bottom: 85px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 17px 17px 13px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(135deg,#0077ff,#00d4ff);
+      box-shadow: 0 0 22px rgba(0,212,255,.22);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .brand h1 span { color: var(--cyan); }
+
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 39px;
+      height: 39px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--input);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    .welcome {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 45px;
+      height: 45px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      background: linear-gradient(135deg,#0068ed,#00d4ff);
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .welcome-info { min-width: 0; }
+
+    .welcome-info strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .welcome-info small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .search {
+      margin-top: 17px;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      height: 46px;
+      padding: 0 15px 0 43px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: var(--input);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search input:focus { border-color: var(--cyan); }
+
+    .search span {
+      position: absolute;
+      left: 15px;
+      top: 13px;
+      font-size: 17px;
+    }
+
+    main { padding: 18px 15px; }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      font-size: 17px;
+    }
+
+    .section-title small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stories {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding: 3px 0 19px;
+      scrollbar-width: none;
+    }
+
+    .stories::-webkit-scrollbar { display: none; }
+
+    .story {
+      min-width: 61px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .story-avatar {
+      width: 54px;
+      height: 54px;
+      margin: auto auto 7px;
+      border-radius: 50%;
+      padding: 3px;
+      border: 2px solid var(--cyan);
+      background: var(--panel);
+    }
+
+    .story-avatar div {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      background: linear-gradient(135deg,#0077ff,#00d4ff);
+    }
+
+    .story.add .story-avatar {
+      border: 2px dashed var(--cyan);
+    }
+
+    .story.add .story-avatar div {
+      background: var(--input);
+      color: var(--cyan);
+    }
+
+    .conversation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .conversation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 9px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .conversation:active { background: var(--input); }
+
+    .conversation .avatar {
+      width: 53px;
+      height: 53px;
+    }
+
+    .conversation-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .conversation-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conversation-name {
+      font-size: 14px;
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .conversation-time {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .conversation-preview {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .unread {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      color: #00111b;
+      background: var(--cyan);
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .empty {
+      padding: 40px 15px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 19px;
+      background: var(--card);
+    }
+
+    .empty-icon {
+      font-size: 43px;
+      margin-bottom: 15px;
+    }
+
+    .empty h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .empty p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .primary {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 19px;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      background: linear-gradient(110deg,#0068ed,#00c9ef);
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 850px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-around;
+      padding: 11px 5px calc(11px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 10px;
+      min-width: 55px;
+    }
+
+    .nav-item span { font-size: 20px; }
+
+    .nav-item.active { color: var(--cyan); }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .error {
+      padding: 13px;
+      margin-bottom: 15px;
+      color: #ffaaaa;
+      background: rgba(255,50,50,.1);
+      border-radius: 12px;
+      font-size: 12px;
+      display: none;
+    }
+
+    @media(min-width:700px) {
+      main { padding: 23px; }
+      header { padding: 20px 23px; }
+      .conversation { padding: 16px 12px; }
+    }
+  </style>
 </head>
+
 <body>
 <div class="app">
-<header class="header"><div class="brand"><div class="logo">G</div><div><h1>GENE<span>SIX</span></h1><small>CONNECTÉS SANS LIMITES</small></div></div><div class="actions"><button class="icon-btn" onclick="openTheme()" aria-label="Changer de thème">◐</button><button class="icon-btn" onclick="location.replace('profil.html')" aria-label="Paramètres">⚙</button></div></header>
-<section class="heading"><h2>Discussions</h2><p id="welcomeText">Vos conversations, toujours à portée de main.</p></section>
-<div class="search"><span>⌕</span><input type="search" id="searchInput" placeholder="Rechercher une discussion..." autocomplete="off"></div>
-<section class="status-section"><div class="section-title"><h3>Statuts</h3><a href="statut.html">Voir tout →</a></div><div class="status-empty" onclick="location.replace('statut.html')"><div class="status-add">＋</div><div><strong style="color:var(--text)">Ajouter un statut</strong><p style="margin-top:5px">Partagez une photo ou une pensée.</p></div></div></section>
-<div class="filters"><button class="filter active" data-filter="all">Toutes</button><button class="filter" data-filter="unread">Non lues</button><button class="filter" data-filter="groups">Groupes</button><button class="filter" data-filter="pinned">Épinglées</button></div>
-<div class="list-header"><h3>Messages</h3><span id="chatCount">0 discussion</span></div>
-<div class="chat-list" id="chatList"><div class="loading" id="loading"><div class="spinner"></div>Connexion à GENESIX...</div></div>
-<div class="empty" id="empty"><div class="empty-icon">✉</div><h3 id="emptyTitle">Aucune discussion</h3><p id="emptyDescription">Vous n'avez pas encore de conversation. Commencez à discuter avec vos amis sur GENESIX.</p><button onclick="location.replace('contacts.html')">＋ Nouvelle discussion</button></div>
-<div class="footer">GENESIX © 2026<br>Kinshasa · RDC</div>
-</div>
-<button class="fab" onclick="location.replace('contacts.html')" aria-label="Nouvelle discussion">＋</button>
-<nav class="bottom-nav">
-<a class="nav-item active" href="discussions.html"><b>💬</b>Messages</a>
-<a class="nav-item" href="statut.html"><b>◉</b>Statuts</a>
-<a class="nav-item" href="appels.html"><b>☎</b>Appels</a>
-<a class="nav-item" href="contacts.html"><b>♧</b>Contacts</a>
-<a class="nav-item" href="profil.html"><b>◎</b>Profil</a>
-</nav>
-<div class="overlay" id="themeOverlay"><div class="menu"><h3>Personnaliser GENESIX</h3><p>Choisissez votre apparence préférée.</p><div class="theme-options"><button onclick="changeTheme('dark')">🌌<br>Bleu nuit</button><button onclick="changeTheme('white')">☀️<br>Blanc</button><button onclick="changeTheme('black')">🌑<br>Noir</button></div><button class="menu-close" onclick="closeTheme()">Fermer</button></div></div>
 
-<script>
-function changeTheme(t){ document.body.classList.remove('white','black'); if(t==='white') document.body.classList.add('white'); if(t==='black') document.body.classList.add('black'); localStorage.setItem('genesix_theme',t); closeTheme(); }
-(function(){ const th=localStorage.getItem('genesix_theme')||'dark'; if(th==='white') document.body.classList.add('white'); if(th==='black') document.body.classList.add('black'); })();
-function openTheme(){ document.getElementById('themeOverlay').classList.add('show'); }
-function closeTheme(){ document.getElementById('themeOverlay').classList.remove('show'); }
-document.getElementById('themeOverlay').addEventListener('click', e=>{ if(e.target.id==='themeOverlay') closeTheme(); });
-</script>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">G</div>
+        <div>
+          <h1>GENE<span>SIX</span></h1>
+          <small>MESSAGERIE INSTANTANÉE</small>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="themeButton" title="Changer de thème">◐</button>
+        <button class="icon-btn" id="logoutButton" title="Déconnexion">↪</button>
+      </div>
+    </div>
+
+    <div class="welcome">
+      <div class="avatar" id="myAvatar">G</div>
+      <div class="welcome-info">
+        <strong id="myName">Chargement...</strong>
+        <small>Bienvenue sur GENESIX</small>
+      </div>
+    </div>
+
+    <div class="search">
+      <span>⌕</span>
+      <input id="searchInput" type="search" placeholder="Rechercher une discussion...">
+    </div>
+  </header>
+
+  <main>
+    <div id="errorBox" class="error"></div>
+
+    <section>
+      <div class="section-title">
+        <h2>Statuts</h2>
+        <small>Restez informé</small>
+      </div>
+
+      <div class="stories">
+        <div class="story add" onclick="location.href='contacts.html'">
+          <div class="story-avatar"><div>＋</div></div>
+          Mon statut
+        </div>
+
+        <div class="story">
+          <div class="story-avatar"><div>G</div></div>
+          GENESIX
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>Messages</h2>
+        <small id="conversationCount">0 discussion</small>
+      </div>
+
+      <div id="loading" class="loading">
+        Chargement de vos discussions...
+      </div>
+
+      <div id="emptyState" class="empty" style="display:none">
+        <div class="empty-icon">💬</div>
+        <h3>Aucune discussion</h3>
+        <p>
+          Vous n'avez pas encore de conversation.
+          Retrouvez vos contacts pour commencer à discuter.
+        </p>
+        <button class="primary" onclick="location.href='contacts.html'">
+          Découvrir les contacts
+        </button>
+      </div>
+
+      <div id="conversationList" class="conversation-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-item active" href="discussions.html">
+      <span>💬</span>Messages
+    </a>
+    <a class="nav-item" href="contacts.html">
+      <span>👥</span>Contacts
+    </a>
+    <a class="nav-item" href="appels.html">
+      <span>📞</span>Appels
+    </a>
+    <a class="nav-item" href="profil.html">
+      <span>👤</span>Profil
+    </a>
+  </nav>
+
+</div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
-  authDomain: "genesix-81b12.firebaseapp.com",
-  databaseURL: "https://genesix-81b12-default-rtdb.firebaseio.com",
-  projectId: "genesix-81b12",
-  storageBucket: "genesix-81b12.firebasestorage.app",
-  messagingSenderId: "510952368030",
-  appId: "1:510952368030:web:f4eafb07b6504008a4588f",
-  measurementId: "G-9WG19JG7RC"
-};
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
+  import {
+    getDatabase,
+    ref,
+    get,
+    onValue,
+    off
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-const chatList = document.getElementById("chatList");
-const loading = document.getElementById("loading");
-const empty = document.getElementById("empty");
-const emptyTitle = document.getElementById("emptyTitle");
-const emptyDescription = document.getElementById("emptyDescription");
-const chatCount = document.getElementById("chatCount");
-const searchInput = document.getElementById("searchInput");
+  const firebaseConfig = {
+    apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
+    authDomain: "genesix-81b12.firebaseapp.com",
+    databaseURL: "REMPLACE_PAR_TON_URL_REALTIME_DATABASE",
+    projectId: "genesix-81b12",
+    storageBucket: "genesix-81b12.firebasestorage.app",
+    messagingSenderId: "510952368030",
+    appId: "1:510952368030:web:f4eafb07b6504008a4588f",
+    measurementId: "G-9WG19JG7RC"
+  };
 
-let allChats = [];
-let filter = "all";
-let myUid = null;
-let usersMap = {};
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
 
-const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
-function timeFormat(v){
-  if(!v) return "";
-  const d = new Date(v);
-  if(isNaN(d.getTime())) return "";
-  const now = new Date();
-  if(d.toDateString()===now.toDateString()) return d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
-}
+  const list = document.getElementById("conversationList");
+  const loading = document.getElementById("loading");
+  const emptyState = document.getElementById("emptyState");
+  const searchInput = document.getElementById("searchInput");
+  const errorBox = document.getElementById("errorBox");
 
-function render(){
-  const q = searchInput.value.trim().toLowerCase();
-  let chats = allChats.filter(c=>{
-    const okSearch = c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q);
-    const okFilter = filter==="all" || (filter==="unread" && c.unread>0) || (filter==="groups" && c.type==="group") || (filter==="pinned" && c.pinned);
-    return okSearch && okFilter;
-  });
-  chats.sort((a,b)=>{ if(a.pinned!==b.pinned) return Number(b.pinned)-Number(a.pinned); return (b.lastMessageAt||0)-(a.lastMessageAt||0); });
-  chatList.innerHTML="";
-  chatCount.textContent = chats.length + (chats.length>1?" discussions":" discussion");
-  if(chats.length===0){
-    empty.style.display="block";
-    emptyTitle.textContent = q ? "Aucun résultat" : "Aucune discussion";
-    emptyDescription.textContent = q ? "Aucune conversation ne correspond à votre recherche." : "Vos conversations apparaîtront ici dès que vous commencerez à échanger.";
-    return;
+  let currentUser = null;
+  let allConversations = [];
+  let conversationListener = null;
+  let conversationPath = null;
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
   }
-  empty.style.display="none";
-  chats.forEach(chat=>{
-    const item=document.createElement("div");
-    item.className="chat";
-    const avatar = chat.photo || "https://ui-avatars.com/api/?name="+encodeURIComponent(chat.name)+"&background=087bff&color=fff";
-    item.innerHTML=`<img class="avatar" src="${safe(avatar)}" alt=""><div class="chat-info"><div class="chat-top"><span class="chat-name">${safe(chat.name)}</span><span class="time">${safe(timeFormat(chat.lastMessageAt))}</span></div><div class="chat-bottom"><span class="message">${safe(chat.lastMessage||"Nouvelle conversation")}</span><div style="display:flex;gap:7px;align-items:center">${chat.pinned?'📌':''}${chat.unread>0?`<span class="unread">${chat.unread>99?"99+":chat.unread}</span>`:''}</div></div></div>`;
-    item.querySelector("img").addEventListener("error", e=>{ e.target.src="https://ui-avatars.com/api/?name=G&background=087bff&color=fff"; });
-    item.addEventListener("click", ()=>{ location.replace("conversation.html?conversationId="+encodeURIComponent(chat.id)+"&name="+encodeURIComponent(chat.name)); });
-    chatList.appendChild(item);
-  });
-}
 
-function loadDiscussions(uid){
-  // 1. Mon profil - 1 seul get, pas tout le monde
-  get(ref(db,"users/"+uid)).then(snap=>{
-    if(snap.exists()){
-      const me=snap.val();
-      if(me.prenom||me.firstName) document.getElementById("welcomeText").textContent="Bonjour "+(me.prenom||me.firstName)+" 👋 Vos conversations, toujours à portée de main.";
-      usersMap[uid]=me;
-    }
-  }).catch(()=>{});
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
 
-  // 2. Mes discussions en temps réel - Realtime Database, pas Firestore
-  onValue(ref(db,"chats"), (snap)=>{
-    loading.style.display="none";
-    allChats=[];
-    if(snap.exists()){
-      snap.forEach(child=>{
-        const c=child.val();
-        const members=c.members||[];
-        // members peut être un objet {uid:true} ou un tableau
-        const memberList = Array.isArray(members) ? members : Object.keys(members);
-        if(!memberList.includes(uid)) return;
-        const isGroup = c.type==="group";
-        const otherUid = memberList.find(u=>u!==uid);
-        const other = usersMap[otherUid] || {};
-        // Si on ne connaît pas encore l'autre user, on le charge en fond sans bloquer
-        if(otherUid && !usersMap[otherUid]){
-          get(ref(db,"users/"+otherUid)).then(s=>{ if(s.exists()){ usersMap[otherUid]=s.val(); render(); } }).catch(()=>{});
-        }
-        allChats.push({
-          id: child.key,
-          name: isGroup ? (c.groupName||"Groupe") : (other.name||other.username||other.prenom||"Contact"),
-          photo: isGroup ? "" : (other.photo||other.photoURL||""),
-          type: isGroup ? "group" : "person",
-          lastMessage: c.lastMessage||"",
-          lastMessageAt: c.lastMessageTime||c.updatedAt||0,
-          unread: (c.unread && c.unread[uid]) || 0,
-          pinned: c.pinned===true || (c.pinnedUsers && c.pinnedUsers.includes(uid))
-        });
+  function formatTime(value) {
+    if (!value) return "";
+
+    const date = new Date(
+      typeof value === "number" ? value : Number(value)
+    );
+
+    if (isNaN(date.getTime())) return "";
+
+    const now = new Date();
+
+    if (date.toDateString() === now.toDateString()) {
+      return date.toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
       });
     }
-    render();
-  }, (err)=>{
-    loading.style.display="none";
-    empty.style.display="block";
-    emptyTitle.textContent="Erreur de connexion";
-    emptyDescription.textContent="Impossible de charger vos discussions. Vérifiez votre connexion et les règles Realtime Database.";
-    console.error(err);
+
+    return date.toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "2-digit"
+    });
+  }
+
+  function avatarHTML(user) {
+    const name = user.nomComplet || user.prenom ||
+      user.nom || "G";
+
+    if (user.photo) {
+      return `<img src="${escapeHTML(user.photo)}" alt="">`;
+    }
+
+    return escapeHTML(name.charAt(0).toUpperCase());
+  }
+
+  function renderConversations() {
+    const query = searchInput.value.trim().toLowerCase();
+
+    const filtered = allConversations.filter(item => {
+      const name = (item.name || "").toLowerCase();
+      const message = (item.lastMessage || "").toLowerCase();
+
+      return name.includes(query) || message.includes(query);
+    });
+
+    list.innerHTML = "";
+    document.getElementById("conversationCount").textContent =
+      allConversations.length + (
+        allConversations.length > 1 ? " discussions" : " discussion"
+      );
+
+    loading.style.display = "none";
+    emptyState.style.display = filtered.length ? "none" : "block";
+
+    if (filtered.length === 0 && allConversations.length > 0) {
+      emptyState.querySelector("h3").textContent = "Aucun résultat";
+      emptyState.querySelector("p").textContent =
+        "Aucune discussion ne correspond à votre recherche.";
+    } else {
+      emptyState.querySelector("h3").textContent = "Aucune discussion";
+      emptyState.querySelector("p").textContent =
+        "Vous n'avez pas encore de conversation. Retrouvez vos contacts pour commencer à discuter.";
+    }
+
+    filtered.forEach(item => {
+      const element = document.createElement("div");
+      element.className = "conversation";
+
+      const unread = Number(item.unread || 0);
+      const time = formatTime(item.lastMessageAt);
+
+      element.innerHTML = `
+        <div class="avatar">${avatarHTML(item)}</div>
+        <div class="conversation-info">
+          <div class="conversation-line">
+            <div class="conversation-name">${escapeHTML(item.name)}</div>
+            <div class="conversation-time">${escapeHTML(time)}</div>
+          </div>
+          <div class="conversation-line">
+            <div class="conversation-preview">${escapeHTML(item.lastMessage || "Commencez à discuter")}</div>
+            ${unread > 0 ? `<div class="unread">${unread > 99 ? "99+" : unread}</div>` : ""}
+          </div>
+        </div>
+      `;
+
+      element.addEventListener("click", () => {
+        const params = new URLSearchParams({
+          id: item.conversationId,
+          uid: item.otherUid
+        });
+
+        location.href = "Conversation.html?" + params.toString();
+      });
+
+      list.appendChild(element);
+    });
+  }
+
+  async function loadProfile(user) {
+    const snapshot = await get(ref(db, "users/" + user.uid));
+
+    if (!snapshot.exists()) {
+      document.getElementById("myName").textContent =
+        user.phoneNumber || "Mon compte";
+      return;
+    }
+
+    const data = snapshot.val();
+
+    document.getElementById("myName").textContent =
+      data.nomComplet ||
+      [data.prenom, data.nom, data.postnom].filter(Boolean).join(" ") ||
+      user.phoneNumber ||
+      "Mon compte";
+
+    const avatar = document.getElementById("myAvatar");
+
+    if (data.photo) {
+      avatar.innerHTML = `<img src="${escapeHTML(data.photo)}" alt="Profil">`;
+    } else {
+      avatar.textContent =
+        (data.prenom || data.nom || "G").charAt(0).toUpperCase();
+    }
+  }
+
+  function startConversationListener(user) {
+    conversationPath = "userConversations/" + user.uid;
+
+    const conversationsRef = ref(db, conversationPath);
+
+    conversationListener = onValue(conversationsRef, async snapshot => {
+      allConversations = [];
+
+      if (snapshot.exists()) {
+        const entries = Object.entries(snapshot.val());
+
+        const results = await Promise.all(entries.map(async ([conversationId, value]) => {
+          const data = value || {};
+
+          const otherUid =
+            data.otherUid ||
+            data.userId ||
+            data.uid ||
+            (Array.isArray(data.participants)
+              ? data.participants.find(uid => uid !== user.uid)
+              : null);
+
+          if (!otherUid) return null;
+
+          let otherUser = {};
+
+          try {
+            const userSnapshot = await get(ref(db, "users/" + otherUid));
+            if (userSnapshot.exists()) {
+              otherUser = userSnapshot.val();
+            }
+          } catch (error) {
+            console.error("Erreur profil contact:", error);
+          }
+
+          return {
+            conversationId,
+            otherUid,
+            name: otherUser.nomComplet ||
+              [otherUser.prenom, otherUser.nom, otherUser.postnom]
+                .filter(Boolean).join(" ") ||
+              otherUser.telephone ||
+              "Utilisateur GENESIX",
+            photo: otherUser.photo || "",
+            lastMessage: data.lastMessage || data.message || "",
+            lastMessageAt: data.lastMessageAt || data.updatedAt || 0,
+            unread: data.unread || 0
+          };
+        }));
+
+        allConversations = results.filter(Boolean);
+        allConversations.sort((a, b) =>
+          Number(b.lastMessageAt || 0) - Number(a.lastMessageAt || 0)
+        );
+      }
+
+      renderConversations();
+    }, error => {
+      console.error(error);
+      loading.style.display = "none";
+      showError("Impossible de charger les discussions. Vérifiez les règles de votre base Firebase.");
+    });
+  }
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) {
+      location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+
+    try {
+      await loadProfile(user);
+      startConversationListener(user);
+    } catch (error) {
+      console.error(error);
+      showError("Erreur lors du chargement de votre compte.");
+      loading.style.display = "none";
+    }
   });
-}
 
-// BLOQUEUR DE RETOUR : tu restes sur Discussions, tu ne retombes plus sur Login/Register
-history.pushState(null,"",location.href);
-window.addEventListener("popstate", ()=>{ history.pushState(null,"",location.href); });
+  searchInput.addEventListener("input", renderConversations);
 
-onAuthStateChanged(auth, user=>{
-  if(!user){ location.replace("login.html"); return; }
-  myUid=user.uid;
-  loadDiscussions(user.uid);
-});
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    if (!confirm("Voulez-vous vraiment vous déconnecter de GENESIX ?")) return;
 
-searchInput.addEventListener("input", render);
-document.querySelectorAll(".filter").forEach(b=>{
-  b.addEventListener("click", ()=>{
-    document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
-    filter=b.dataset.filter;
-    render();
+    try {
+      if (conversationListener && conversationPath) {
+        off(ref(db, conversationPath));
+      }
+
+      await signOut(auth);
+      location.href = "login.html";
+    } catch (error) {
+      console.error(error);
+      showError("Impossible de vous déconnecter. Réessayez.");
+    }
   });
-});
+</script>
+
+<script>
+  function applyTheme(theme) {
+    document.body.classList.remove("white", "black");
+
+    if (theme === "white") document.body.classList.add("white");
+    if (theme === "black") document.body.classList.add("black");
+
+    localStorage.setItem("genesix_theme", theme);
+  }
+
+  document.getElementById("themeButton").addEventListener("click", () => {
+    const current = localStorage.getItem("genesix_theme") || "dark";
+    const next = current === "dark" ? "white" :
+      current === "white" ? "black" : "dark";
+
+    applyTheme(next);
+  });
+
+  const savedTheme = localStorage.getItem("genesix_theme");
+  if (savedTheme) applyTheme(savedTheme);
 </script>
 </body>
 </html>
