@@ -1,31 +1,34 @@
 # Connexion Firebase de GENESIX
 
-Projet ciblé : **davbot-v2**. Les pages web de cette archive utilisent Firebase Authentication, **Cloud Firestore** pour les comptes/discussions/statuts/appels, et **Realtime Database** pour plusieurs réglages et fonctions annexes. Le module partagé `assets/js/firebase.js` centralise la configuration Realtime Database.
+Projet cible : **genesix-81b12**. La configuration Web ci-dessous est celle fournie par Jason Aloma. Firebase Authentication et Cloud Firestore sont utilisés pour l'inscription et les profils. Certaines pages utilisent aussi Realtime Database, qui nécessite une URL de base distincte.
 
-## À faire dans Firebase Console
-1. Ouvre le projet `davbot-v2`.
+## Configuration Web installée
+- apiKey : `AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY`
+- authDomain : `genesix-81b12.firebaseapp.com`
+- projectId : `genesix-81b12`
+- storageBucket : `genesix-81b12.firebasestorage.app`
+- messagingSenderId : `510952368030`
+- appId : `1:510952368030:web:f4eafb07b6504008a4588f`
+- measurementId : `G-9WG19JG7RC`
+
+## À activer dans Firebase Console
+1. Ouvre le projet `genesix-81b12`.
 2. Authentication → Sign-in method → active **Email/Password**.
-3. Firestore Database → Create database (mode production).
-4. Ouvre Firestore → Rules et colle le contenu de `firestore.rules`, puis clique **Publish**.
-5. Ouvre Realtime Database → Rules et colle `database.rules.json`, puis clique **Publish**.
-6. Dans Authentication → Settings → Authorized domains, ajoute le domaine de ton hébergement (ex. `genesix-xxxxx.vercel.app`) et `localhost` pour les tests locaux si nécessaire.
-7. Héberge le dossier complet sur Vercel ou un hébergeur HTTPS. Les modules Firebase chargés depuis `gstatic` nécessitent Internet.
+3. Crée Cloud Firestore.
+4. Publie le contenu de `firestore.rules` dans Firestore → Rules.
+5. Ajoute le domaine du site dans Authentication → Settings → Authorized domains.
+6. Si tu utilises les fonctions Realtime Database, crée cette base puis copie son URL exacte depuis Firebase Console. Ajoute-la dans `assets/js/firebase.js` comme `databaseURL` et dans Vercel comme `FIREBASE_DATABASE_URL`. Ne devine pas l'URL : elle dépend de la région de la base.
 
-## Fonctionnement corrigé
-- Toutes les pages Firebase trouvées dans le ZIP pointent maintenant vers `davbot-v2`.
-- L'inscription crée l'utilisateur dans Firebase Auth puis son document `users/{uid}` dans Firestore.
-- Si une ancienne tentative a créé Auth mais pas le profil Firestore, une nouvelle tentative avec le même email et mot de passe répare le profil manquant.
-- Si la création du profil échoue juste après une nouvelle création Auth, le code tente de supprimer le compte Auth incomplet afin d'éviter un email bloqué.
-- Après inscription ou connexion, l'utilisateur est envoyé vers `discussions.html`.
-- Les liens `contact.html` ont été corrigés vers le vrai fichier `contacts.html`.
+## Backend / Vercel
+Dans Vercel > Settings > Environment Variables :
+- `FIREBASE_PROJECT_ID` = `genesix-81b12`
+- `FIREBASE_SERVICE_ACCOUNT_JSON` = JSON complet du compte de service téléchargé depuis le projet **genesix-81b12** (pas celui d'un autre projet).
+- `FIREBASE_DATABASE_URL` = URL exacte de Realtime Database, uniquement si cette base est activée et utilisée.
+- `GENESIX_ADMIN_CODE` = `1009200700`
+- `ADMIN_JWT_SECRET` = secret aléatoire privé d'au moins 32 caractères.
+- `GENESIX_ALLOWED_ORIGINS` = URL exacte du site hébergé.
 
-## Important
-La configuration web Firebase (apiKey, appId, etc.) identifie le projet mais ne crée pas les services. Il faut activer Authentication et créer Firestore dans la console. Ne mets jamais une clé de compte de service Firebase Admin dans un fichier HTML.
+Ne mets jamais le compte de service dans TrebEdit/public, HTML, JavaScript client ou GitHub. Après avoir modifié les variables, redéploie le projet.
 
-Le fichier `conversation.html` n'était pas présent dans l'archive d'origine : les liens de discussion peuvent donc encore mener à une page manquante tant que cette page n'a pas été créée. Cet ensemble corrige la connexion Firebase des pages présentes, mais ne prétend pas compléter les pages absentes.
-
-
-## Fichiers Firebase ajoutés
-- `assets/js/firebase.js` : module partagé pour les pages qui utilisent Realtime Database.
-- `firestore.rules` : règles Firestore.
-- `database.rules.json` : règles Realtime Database.
+## Inscription
+`register.html` crée le compte dans Firebase Authentication puis le profil dans Cloud Firestore (`users/{uid}`). L'authentification ne nécessite pas Realtime Database. Après succès, l'utilisateur est redirigé vers `discussions.html`.
