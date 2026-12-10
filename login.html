@@ -2,322 +2,58 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050a1a">
-<meta name="description" content="Connectez-vous à GENESIX">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GENESIX — Connexion</title>
-
 <style>
-:root{
---bg:#050a1a;
---panel:rgba(14,20,42,.76);
---line:rgba(140,160,255,.17);
---text:#eef1fb;
---muted:#8a95b3;
---accent:#7c5cff;
---accent2:#12d6b4;
---shadow:rgba(0,0,0,.45);
-color-scheme:dark;
-}
-:root[data-theme="white"]{
---bg:#f2f5ff;
---panel:rgba(255,255,255,.82);
---line:rgba(60,80,130,.15);
---text:#11182c;
---muted:#66718b;
---accent:#6848ed;
---accent2:#00a98e;
---shadow:rgba(40,50,90,.13);
-color-scheme:light;
-}
-:root[data-theme="black"]{
---bg:#000;
---panel:rgba(20,20,25,.88);
---line:rgba(255,255,255,.12);
---text:#f5f5f5;
---muted:#999;
---accent:#805cff;
---accent2:#00d9b5;
---shadow:rgba(0,0,0,.8);
-color-scheme:dark;
-}
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-min-height:100vh;
-min-height:100dvh;
-font-family:Inter,system-ui,sans-serif;
-background:var(--bg);
-color:var(--text);
-display:flex;
-flex-direction:column;
-overflow-x:hidden;
-transition:.3s;
-}
-.background{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.background i{
-position:absolute;border-radius:50%;
-filter:blur(90px);opacity:.4;
-animation:float 18s infinite alternate;
-}
-.background i:nth-child(1){
-width:48vmax;height:48vmax;background:#593cff;
-left:-18vmax;top:-20vmax;
-}
-.background i:nth-child(2){
-width:40vmax;height:40vmax;background:#00c9ae;
-right:-15vmax;bottom:-20vmax;
-}
-.background i:nth-child(3){
-width:28vmax;height:28vmax;background:#286aff;
-right:15vw;top:-12vmax;
-}
-@keyframes float{to{transform:translate(6vmax,4vmax) scale(1.12)}}
-.grid-bg{
-position:fixed;inset:0;z-index:-1;pointer-events:none;
-background-image:
-linear-gradient(rgba(124,92,255,.055) 1px,transparent 1px),
-linear-gradient(90deg,rgba(124,92,255,.055) 1px,transparent 1px);
-background-size:55px 55px;
-mask-image:radial-gradient(ellipse at center,#000 10%,transparent 80%);
-}
-header{
-width:100%;max-width:1200px;margin:auto;
-padding:20px 25px;
-display:flex;justify-content:space-between;align-items:center;
-}
-.logo{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900}
-.logo-icon{
-width:44px;height:44px;border-radius:14px;
-display:grid;place-items:center;color:white;font-size:23px;
-background:linear-gradient(135deg,#7655ff,#09cdb5);
-box-shadow:0 8px 30px rgba(124,92,255,.4);
-}
-.logo span{color:var(--accent2)}
-.theme-btn{
-padding:11px 15px;border:1px solid var(--line);
-background:var(--panel);color:var(--text);
-border-radius:13px;cursor:pointer;font-weight:700;
-}
-main{
-flex:1;display:flex;align-items:center;justify-content:center;
-padding:30px 18px 50px;
-}
-.login-card{
-width:100%;max-width:440px;
-padding:32px;
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:27px;
-backdrop-filter:blur(25px);
-box-shadow:0 35px 100px var(--shadow);
-animation:appear .8s ease both;
-}
-@keyframes appear{
-from{opacity:0;transform:translateY(25px)}
-to{opacity:1;transform:translateY(0)}
-}
-.login-icon{
-width:75px;height:75px;border-radius:23px;
-margin:0 auto 22px;
-display:grid;place-items:center;
-font-size:35px;
-background:linear-gradient(135deg,#7655ff,#09cdb5);
-box-shadow:0 10px 35px rgba(124,92,255,.35);
-}
-h1{text-align:center;font-size:29px;font-weight:900}
-.subtitle{
-text-align:center;color:var(--muted);
-font-size:13px;line-height:1.7;margin:12px 0 28px;
-}
-.field{margin-bottom:19px}
-.field label{
-display:block;font-size:13px;font-weight:750;margin-bottom:9px;
-}
-.input-wrap{position:relative}
-.field input{
-width:100%;padding:16px 45px 16px 15px;
-border:1px solid var(--line);border-radius:13px;
-background:rgba(120,130,180,.07);
-color:var(--text);outline:none;font-size:14px;
-transition:.25s;
-}
-.field input:focus{
-border-color:var(--accent);
-box-shadow:0 0 0 3px rgba(124,92,255,.12);
-}
-.input-wrap .symbol{
-position:absolute;right:15px;top:50%;
-transform:translateY(-50%);color:var(--muted);
-}
-.password-toggle{
-position:absolute;right:12px;top:50%;
-transform:translateY(-50%);
-border:0;background:none;color:var(--muted);
-font-size:17px;cursor:pointer;
-}
-.options{
-display:flex;justify-content:space-between;
-align-items:center;gap:10px;margin:5px 0 24px;
-font-size:12px;color:var(--muted);
-}
-.remember{display:flex;align-items:center;gap:7px}
-.remember input{accent-color:var(--accent)}
-a{color:var(--accent2);text-decoration:none}
-.submit{
-width:100%;padding:17px;border:0;border-radius:14px;
-background:linear-gradient(110deg,#7655ff,#4f78ff 60%,#10c6b5);
-color:white;font-weight:850;font-size:15px;
-cursor:pointer;box-shadow:0 15px 35px rgba(95,92,255,.3);
-transition:.25s;
-}
-.submit:hover{transform:translateY(-3px)}
-.submit:disabled{opacity:.6;cursor:wait}
-.divider{
-display:flex;align-items:center;gap:12px;
-color:var(--muted);font-size:11px;margin:25px 0;
-}
-.divider:before,.divider:after{
-content:"";height:1px;background:var(--line);flex:1;
-}
-.register{text-align:center;font-size:13px;color:var(--muted)}
-.message{
-display:none;margin-bottom:18px;padding:12px;
-border-radius:12px;font-size:12px;line-height:1.5;
-}
-.message.error{display:block;background:rgba(255,70,90,.12);color:#ff8999}
-.message.success{display:block;background:rgba(18,214,180,.12);color:var(--accent2)}
-.back{
-display:block;text-align:center;margin-top:22px;
-font-size:12px;color:var(--muted);
-}
-footer{
-text-align:center;padding:20px;color:var(--muted);
-font-size:11px;border-top:1px solid var(--line);
-}
-footer strong{color:var(--accent2)}
-@media(max-width:450px){
-header{padding:16px}
-.login-card{padding:25px 20px}
-h1{font-size:26px}
-}
-@media(prefers-reduced-motion:reduce){
-*,*::before,*::after{animation:none!important;transition:none!important}
-}
+body{background:#050a1a;color:#eef1fb;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{max-width:520px;width:100%;margin:auto;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;display:flex;gap:10px;align-items:center}
+.logo b{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#7655ff,#09cdb5);font-size:20px}
+.logo span{color:#12d6b4}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 14px 30px}
+.card{width:100%;max-width:440px;background:#0e142a;border:1px solid #232a4a;border-radius:20px;padding:24px}
+h1{text-align:center;font-size:24px}
+.sub{text-align:center;color:#8a95b3;font-size:12px;margin:8px 0 20px;line-height:1.6}
+.field{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+input{width:100%;padding:13px;border:1px solid #2a335e;border-radius:11px;background:#141b36;color:#fff;outline:none;font-size:14px}
+input:focus{border-color:#7c5cff}
+.opt{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a95b3;margin:4px 0 18px}
+.opt label{display:flex;gap:7px;align-items:center}
+.opt input{width:auto;accent-color:#7c5cff}
+a{color:#12d6b4;text-decoration:none}
+.btn{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(110deg,#7655ff,#4f78ff 60%,#10c6b5);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.6}
+.msg{display:none;padding:12px;border-radius:10px;font-size:12px;margin-bottom:14px;line-height:1.5}
+.msg.error{display:block;background:#3a1420;color:#ff8999}
+.msg.success{display:block;background:#0f3a33;color:#12d6b4}
+.center{text-align:center;color:#8a95b3;font-size:13px;margin-top:18px}
+footer{text-align:center;color:#8a95b3;font-size:11px;padding:16px;line-height:1.7}
 </style>
 </head>
-
 <body>
-<div class="background"><i></i><i></i><i></i></div>
-<div class="grid-bg"></div>
-
-<header>
-<div class="logo">
-<div class="logo-icon">G</div>
-GENES<span>IX</span>
-</div>
-<button class="theme-btn" id="themeBtn">🌙 Thème</button>
-</header>
-
+<header><div class="logo"><b>G</b>GENES<span>IX</span></div><span style="font-size:12px;color:#8a95b3">🇨🇩 Kinshasa</span></header>
 <main>
-<section class="login-card">
-
-<div class="login-icon">💬</div>
-
-<h1>Bon retour !</h1>
-<p class="subtitle">
-Connectez-vous à votre compte GENESIX
-et retrouvez vos conversations.
-</p>
-
-<div class="message" id="message"></div>
-
-<form id="loginForm">
-
-<div class="field">
-<label for="email">Adresse e-mail</label>
-<div class="input-wrap">
-<input id="email" type="email"
-placeholder="exemple@email.com"
-autocomplete="email" required>
-<span class="symbol">✉</span>
-</div>
-</div>
-
-<div class="field">
-<label for="password">Mot de passe</label>
-<div class="input-wrap">
-<input id="password" type="password"
-placeholder="Votre mot de passe"
-autocomplete="current-password" required minlength="6">
-<button type="button" class="password-toggle"
-id="togglePassword">◉</button>
-</div>
-</div>
-
-<div class="options">
-<label class="remember">
-<input type="checkbox" id="remember" checked>
-Se souvenir de moi
-</label>
-<a href="forgot-password.html">Mot de passe oublié ?</a>
-</div>
-
-<button class="submit" type="submit" id="submitBtn">
-Se connecter　➜
-</button>
-
+<div class="card">
+<h1>💬 Bon retour !</h1>
+<p class="sub">Connectez-vous à votre compte GENESIX et retrouvez vos conversations.</p>
+<div class="msg" id="message"></div>
+<form id="loginForm" novalidate>
+<div class="field"><label>Email</label><input id="email" type="email" placeholder="exemple@email.com" autocomplete="email" required></div>
+<div class="field"><label>Mot de passe</label><input id="password" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required></div>
+<div class="opt"><label><input type="checkbox" id="remember" checked> Se souvenir de moi</label><a href="forgot-password.html">Mot de passe oublié ?</a></div>
+<button class="btn" id="submitBtn" type="submit">Se connecter ➜</button>
 </form>
-
-<div class="divider">NOUVEAU SUR GENESIX ?</div>
-
-<p class="register">
-Pas encore de compte ?
-<a href="register.html">Créer un compte</a>
-</p>
-
-<a href="index.html" class="back">← Retour à l'accueil</a>
-
-</section>
+<p class="center">Pas encore de compte ? <a href="register.html">Créer un compte</a><br><a href="index.html" style="color:#8a95b3;font-size:12px">← Retour à l'accueil</a></p>
+</div>
 </main>
-
-<footer>
-© 2026 <strong>GENESIX</strong> • Créé par Jason Aloma 🇨🇩
-</footer>
-
-<script>
-(function(){
-const root=document.documentElement;
-const btn=document.getElementById("themeBtn");
-const themes=["dark","white","black"];
-let current="dark";
-try{
-const saved=localStorage.getItem("genesix_theme");
-if(themes.includes(saved))current=saved;
-}catch(e){}
-function applyTheme(){
-root.setAttribute("data-theme",current==="dark"?"":current);
-btn.textContent=current==="white"?"☀️ Mode blanc":
-current==="black"?"⚫ Mode noir":"🌙 Mode bleu nuit";
-document.querySelector('meta[name="theme-color"]').content=
-current==="white"?"#f2f5ff":current==="black"?"#000000":"#050a1a";
-try{localStorage.setItem("genesix_theme",current)}catch(e){}
-}
-btn.addEventListener("click",()=>{
-current=themes[(themes.indexOf(current)+1)%themes.length];
-applyTheme();
-});
-applyTheme();
-})();
-const password=document.getElementById("password");
-document.getElementById("togglePassword").addEventListener("click",()=>{
-password.type=password.type==="password"?"text":"password";
-});
-</script>
+<footer>© 2026 <b style="color:#12d6b4">GENESIX</b> • Jason Aloma 🇨🇩</footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
@@ -325,101 +61,43 @@ const firebaseConfig = {
   projectId: "genesix-81b12",
   storageBucket: "genesix-81b12.firebasestorage.app",
   messagingSenderId: "510952368030",
-  appId: "1:510952368030:web:fb66e5f5d7f9f912d7607b",
+  appId: "1:510952368030:web:f4eafb07b6504008a4588f",
   measurementId: "G-9WG19JG7RC"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
 const form = document.getElementById("loginForm");
-const message = document.getElementById("message");
-const submitBtn = document.getElementById("submitBtn");
-const emailInput = document.getElementById("email");
-const passInput = document.getElementById("password");
+const msg = document.getElementById("message");
+const btn = document.getElementById("submitBtn");
+const show = (t,c)=>{ msg.textContent=t; msg.className="msg "+c; };
 
-function showMsg(type, text){
-  message.className = "message " + type;
-  message.textContent = text;
-}
-
-function friendlyError(err){
-  const code = err.code || "";
-  if(code.includes("user-not-found")) return "Aucun compte avec cet email. Crée un compte d'abord.";
-  if(code.includes("wrong-password") || code.includes("invalid-credential")) return "Email ou mot de passe incorrect. Réessaie.";
-  if(code.includes("invalid-email")) return "Email invalide. Vérifie ton email.";
-  if(code.includes("too-many-requests")) return "Trop de tentatives. Attends 1 minute puis réessaie.";
-  if(code.includes("network")) return "Pas de connexion internet. Vérifie ta connexion.";
-  return "Erreur : " + err.message;
-}
-
-// Si déjà connecté, aller direct au dashboard
-onAuthStateChanged(auth, (user) => {
-  if(user && !sessionStorage.getItem("genesix_just_logged_out")){
-    // On ne force pas la redirection si l'utilisateur vient d'arriver volontairement
-    // On laisse le formulaire, mais on pré-remplit l'email
-    if(user.email && !emailInput.value){
-      emailInput.value = user.email;
-    }
-  }
-});
-
-form.addEventListener("submit", async (e) => {
+form.addEventListener("submit", async e=>{
   e.preventDefault();
-  message.className = "message";
-  message.textContent = "";
-
-  const email = emailInput.value.trim();
-  const pass = passInput.value;
-  const remember = document.getElementById("remember").checked;
-
-  if(!email || !pass){
-    showMsg("error", "Veuillez remplir tous les champs.");
-    return;
-  }
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Connexion en cours...";
-
+  msg.className="msg";
+  const email=document.getElementById("email").value.trim();
+  const pass=document.getElementById("password").value;
+  const remember=document.getElementById("remember").checked;
+  if(!email||!pass){ show("Remplis tous les champs.","error"); return; }
+  btn.disabled=true; btn.textContent="Connexion...";
   try{
-    // Se souvenir de moi = rester connecté même après fermeture
-    // Sinon = déconnexion quand on ferme l'onglet
     await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
-
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    const uid = cred.user.uid;
-
-    // Mettre à jour le profil dans Firestore : en ligne
-    try{
-      const userRef = doc(db, "users", uid);
-      const snap = await getDoc(userRef);
-      if(snap.exists()){
-        await updateDoc(userRef, {
-          online: true,
-          lastSeen: serverTimestamp(),
-          lastLogin: serverTimestamp()
-        });
-      }
-    }catch(err){
-      // Si Firestore échoue, on continue quand même, l'auth a réussi
-      console.log("Firestore update:", err);
-    }
-
-    showMsg("success", "✅ Bienvenue sur GENESIX ! Redirection...");
-    sessionStorage.removeItem("genesix_just_logged_out");
-
-    setTimeout(() => {
-      location.href = "discussions.html";
-    }, 800);
-
+    const cred=await signInWithEmailAndPassword(auth,email,pass);
+    // Update online en arrière-plan, on n'attend PAS -> pas de traînage
+    updateDoc(doc(db,"users",cred.user.uid),{online:true,lastSeen:serverTimestamp(),lastLogin:serverTimestamp()}).catch(()=>{});
+    show("✅ Bienvenue sur GENESIX !","success");
+    location.href="discussions.html";
   }catch(err){
-    showMsg("error", friendlyError(err));
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Se connecter　➜";
+    let m=err.message;
+    if(err.code==="auth/invalid-credential"||err.code==="auth/wrong-password"||err.code==="auth/user-not-found") m="Email ou mot de passe incorrect. Réessaie.";
+    if(err.code==="auth/invalid-email") m="Email invalide.";
+    if(err.code==="auth/too-many-requests") m="Trop de tentatives. Attends 1 minute.";
+    if(err.code==="auth/network-request-failed") m="Pas de connexion internet.";
+    if(err.code==="auth/operation-not-allowed") m="Active Email/Password dans Firebase > Authentication.";
+    show(m,"error"); btn.disabled=false; btn.textContent="Se connecter ➜";
   }
 });
 </script>
-
 </body>
 </html>
