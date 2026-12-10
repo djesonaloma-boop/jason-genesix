@@ -1,92 +1,335 @@
-/** GENESIX API — Firestore est la base principale des profils, chats, statuts et appels. */
+/**
+ * GENESIX - Application API
+ * Créé par Jason Aloma 🇨🇩
+ */
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { getAuth, getFirestore } from "./firebase.js";
-import { verifyAdminCode, createAdminToken, requireAdmin } from "./admin-config.js";
+
+import {
+  adminAuth,
+  adminDatabase
+} from "./firebase.js";
+
+import {
+  requireAdmin
+} from "./admin-config.js";
 
 const app = express();
+
 app.disable("x-powered-by");
+
 app.use(helmet());
-app.use(express.json({ limit:"1mb" }));
-const origins = (process.env.GENESIX_ALLOWED_ORIGINS || "").split(",").map(x=>x.trim()).filter(Boolean);
-app.use(cors({ origin(origin, cb) {
-  if (!origin || origins.length === 0 || origins.includes(origin)) return cb(null,true);
-  return cb(new Error("Origine non autorisée."));
-}, methods:["GET","POST","PATCH","OPTIONS"], allowedHeaders:["Content-Type","Authorization"] }));
-const loginLimiter = rateLimit({ windowMs:15*60*1000, limit:5, standardHeaders:"draft-7", legacyHeaders:false });
 
-app.get("/api/health", (req,res)=>res.json({success:true,app:"GENESIX API",status:"online",database:"Cloud Firestore"}));
+app.use(express.json({
+  limit: "1mb"
+}));
 
-// Synchronisation facultative du profil après Firebase Authentication.
-// Les pages HTML existantes créent déjà directement le document Firestore.
-app.post("/api/users/profile", async (req,res)=>{
+const allowedOrigins = (
+  process.env.GENESIX_ALLOWED_ORIGINS || ""
+)
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin)
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(
+      new Error("Origine non autorisée.")
+    );
+  },
+  methods: ["GET", "POST", "PATCH", "DELETE"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ]
+}));
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Trop de requêtes. Réessayez plus tard."
+  }
+});
+
+app.use("/api", limiter);
+
+/* ==============================
+   AUTHENTIFICATION
+============================== */
+
+async function authenticate(req, res, next) {
   try {
-    const bearer=(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
-    if(!bearer) return res.status(401).json({success:false,message:"Jeton Firebase manquant."});
-    const decoded=await getAuth().verifyIdToken(bearer);
-    const uid=decoded.uid;
-    const body=req.body||{};
-    const firstName=String(body.firstName||"").trim().slice(0,60);
-    const lastName=String(body.lastName||"").trim().slice(0,60);
-    if(!firstName||!lastName) return res.status(400).json({success:false,message:"Prénom et nom obligatoires."});
-    const db=getFirestore();
-    const ref=db.collection("users").doc(uid);
-    const old=await ref.get();
-    const now=new Date();
-    const profile={
-      uid, firstName,lastName,name:`${firstName} ${lastName}`,
-      username:String(body.username||`${firstName}_${lastName}`).slice(0,50),
-      email:decoded.email||String(body.email||""),
-      phone:String(body.phone||"").slice(0,25),
-      country:String(body.country||"RDC").slice(0,60),
-      city:String(body.city||"").slice(0,80),
-      photoURL:old.exists?(old.data().photoURL||""):"",
-      bio:old.exists?(old.data().bio||"Salut ! Je suis sur GENESIX 💬"):"Salut ! Je suis sur GENESIX 💬",
-      points:old.exists?(old.data().points??100):100,
-      balance:old.exists?(old.data().balance??0):0,
-      commissions:old.exists?(old.data().commissions??0):0,
-      gains:old.exists?(old.data().gains??0):0,
-      active:true, updatedAt:now, createdAt:old.exists()?(old.data().createdAt||now):now
+    const authorization = req.headers.authorization || "";
+
+    if (!authorization.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentification requise."
+      });
+    }
+
+    const token = authorization.slice(7);
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Token manquant."
+      });
+    }
+
+    const decoded = await adminAuth.verifyIdToken(token);
+
+    req.user = {
+      uid: decoded.uid,
+      email: decoded.email || null,
+      phoneNumber: decoded.phone_number || null
     };
-    await ref.set(profile,{merge:true});
-    res.json({success:true,message:"Profil GENESIX synchronisé.",uid});
-  } catch(err) { console.error("profile API",err); res.status(500).json({success:false,message:"Échec de synchronisation du profil."}); }
+
+    next();
+
+  } catch (error) {
+    console.error("Auth error:", error.message);
+
+    return res.status(401).json({
+      success: false,
+      message: "Session invalide ou expirée."
+    });
+  }
+}
+
+/* ==============================
+   RÉPONSE D'ERREUR
+============================== */
+
+app.use((req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
 });
 
-app.post("/api/admin/login",loginLimiter,(req,res)=>{
-  try {
-    if(!verifyAdminCode(req.body?.code)) return res.status(401).json({success:false,message:"Code administrateur incorrect."});
-    return res.json({success:true,token:createAdminToken(),expiresIn:7200});
-  } catch(err) { console.error("admin login",err); return res.status(503).json({success:false,message:"Configuration admin manquante."}); }
+/* ==============================
+   ACCUEIL API
+============================== */
+
+app.get("/api", (req, res) => {
+  res.json({
+    success: true,
+    application: "GENESIX",
+    creator: "Jason Aloma 🇨🇩",
+    version: "1.0.0",
+    message: "GENESIX API opérationnelle."
+  });
 });
-app.get("/api/admin/stats",requireAdmin,async(req,res)=>{
-  try {
-    const snap=await getFirestore().collection("users").get();
-    let online=0,active=0;
-    snap.forEach(d=>{const u=d.data();if(u.online===true)online++;if(u.active!==false)active++;});
-    res.json({success:true,totalUsers:snap.size,activeUsers:active,onlineUsers:online});
-  } catch(err){console.error(err);res.status(500).json({success:false,message:"Erreur statistiques."});}
+
+/* ==============================
+   TEST DU SERVEUR
+============================== */
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    server: "online",
+    application: "GENESIX",
+    database: "Firebase Realtime Database",
+    timestamp: new Date().toISOString()
+  });
 });
-app.get("/api/admin/users",requireAdmin,async(req,res)=>{
-  try {
-    const limit=Math.min(Math.max(Number(req.query.limit)||50,1),100);
-    const snap=await getFirestore().collection("users").limit(limit).get();
-    const users=snap.docs.map(d=>{const u=d.data();return {uid:d.id,firstName:u.firstName||"",lastName:u.lastName||"",name:u.name||"",username:u.username||"",email:u.email||"",phone:u.phone||"",city:u.city||"",country:u.country||"",active:u.active!==false,online:u.online===true,createdAt:u.createdAt||null};});
-    res.json({success:true,users});
-  } catch(err){console.error(err);res.status(500).json({success:false,message:"Impossible de charger les utilisateurs."});}
+
+/* ==============================
+   UTILISATEUR CONNECTÉ
+============================== */
+
+app.get(
+  "/api/auth/me",
+  authenticate,
+  async (req, res) => {
+    try {
+      const snapshot = await adminDatabase
+        .ref(`users/${req.user.uid}`)
+        .get();
+
+      if (!snapshot.exists()) {
+        return res.status(404).json({
+          success: false,
+          message: "Profil utilisateur introuvable."
+        });
+      }
+
+      res.json({
+        success: true,
+        user: {
+          uid: req.user.uid,
+          ...snapshot.val()
+        }
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        message: "Impossible de charger le profil."
+      });
+    }
+  }
+);
+
+/* ==============================
+   MODIFIER SON PROFIL
+============================== */
+
+app.patch(
+  "/api/users/me",
+  authenticate,
+  async (req, res) => {
+    try {
+      const allowedFields = [
+        "prenom",
+        "nom",
+        "username",
+        "photo",
+        "bio",
+        "ville"
+      ];
+
+      const updates = {};
+
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          if (
+            typeof req.body[field] !== "string" ||
+            req.body[field].length > 500
+          ) {
+            return res.status(400).json({
+              success: false,
+              message: `Champ invalide : ${field}`
+            });
+          }
+
+          updates[field] = req.body[field].trim();
+        }
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Aucune modification fournie."
+        });
+      }
+
+      updates.updatedAt =
+        admin.database.ServerValue.TIMESTAMP;
+
+      await adminDatabase
+        .ref(`users/${req.user.uid}`)
+        .update(updates);
+
+      res.json({
+        success: true,
+        message: "Profil mis à jour.",
+        updates
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        message: "Erreur pendant la modification."
+      });
+    }
+  }
+);
+
+/* ==============================
+   LISTE UTILISATEURS ADMIN
+============================== */
+
+app.get(
+  "/api/admin/users",
+  authenticate,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const snapshot = await adminDatabase
+        .ref("users")
+        .get();
+
+      const users = [];
+
+      if (snapshot.exists()) {
+        snapshot.forEach(child => {
+          const user = child.val();
+
+          users.push({
+            uid: child.key,
+            prenom: user.prenom || "",
+            nom: user.nom || "",
+            username: user.username || "",
+            photo: user.photo || "",
+            ville: user.ville || "",
+            createdAt: user.createdAt || null,
+            active: user.active !== false
+          });
+        });
+      }
+
+      res.json({
+        success: true,
+        total: users.length,
+        users
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        message: "Impossible de récupérer les utilisateurs."
+      });
+    }
+  }
+);
+
+/* ==============================
+   ERREUR 404
+============================== */
+
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route API introuvable."
+  });
 });
-app.patch("/api/admin/users/:uid/status",requireAdmin,async(req,res)=>{
-  try {
-    if(typeof req.body?.active!=="boolean") return res.status(400).json({success:false,message:"active doit être true ou false."});
-    const ref=getFirestore().collection("users").doc(req.params.uid);
-    const snap=await ref.get();
-    if(!snap.exists) return res.status(404).json({success:false,message:"Utilisateur introuvable."});
-    await ref.update({active:req.body.active,updatedAt:new Date()});
-    res.json({success:true,message:req.body.active?"Compte activé.":"Compte désactivé."});
-  } catch(err){console.error(err);res.status(500).json({success:false,message:"Modification impossible."});}
+
+/* ==============================
+   ERREURS GLOBALES
+============================== */
+
+app.use((error, req, res, next) => {
+  console.error("GENESIX ERROR:", error);
+
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Une erreur interne est survenue."
+  });
 });
-app.use((req,res)=>res.status(404).json({success:false,message:"Route API introuvable."}));
-app.use((err,req,res,next)=>{console.error(err);res.status(500).json({success:false,message:"Erreur interne API."});});
+
 export default app;
