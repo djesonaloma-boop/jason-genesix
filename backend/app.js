@@ -1,3 +1,4 @@
+
 /**
  * GENESIX - Application API
  * Créé par Jason Aloma 🇨🇩
@@ -14,6 +15,7 @@ import {
 } from "./firebase.js";
 
 import {
+  isAdmin,
   requireAdmin
 } from "./admin-config.js";
 
@@ -26,6 +28,15 @@ app.use(helmet());
 app.use(express.json({
   limit: "1mb"
 }));
+
+app.use(express.urlencoded({
+  extended: true,
+  limit: "1mb"
+}));
+
+/* =================================
+   CONFIGURATION CORS
+================================= */
 
 const allowedOrigins = (
   process.env.GENESIX_ALLOWED_ORIGINS || ""
@@ -47,31 +58,35 @@ app.use(cors({
       new Error("Origine non autorisée.")
     );
   },
-  methods: ["GET", "POST", "PATCH", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: [
     "Content-Type",
     "Authorization"
   ]
 }));
 
-const limiter = rateLimit({
+/* =================================
+   LIMITATION DES REQUÊTES
+================================= */
+
+const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 120,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Trop de requêtes. Réessayez plus tard."
+    message: "Trop de requêtes. Réessaie plus tard."
   }
 });
 
-app.use("/api", limiter);
+app.use("/api", apiLimiter);
 
-/* ==============================
-   AUTHENTIFICATION
-============================== */
+/* =================================
+   AUTHENTIFICATION FIREBASE
+================================= */
 
-async function authenticate(req, res, next) {
+export async function authenticate(req, res, next) {
   try {
     const authorization = req.headers.authorization || "";
 
@@ -84,13 +99,6 @@ async function authenticate(req, res, next) {
 
     const token = authorization.slice(7);
 
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Token manquant."
-      });
-    }
-
     const decoded = await adminAuth.verifyIdToken(token);
 
     req.user = {
@@ -102,8 +110,6 @@ async function authenticate(req, res, next) {
     next();
 
   } catch (error) {
-    console.error("Auth error:", error.message);
-
     return res.status(401).json({
       success: false,
       message: "Session invalide ou expirée."
@@ -111,216 +117,151 @@ async function authenticate(req, res, next) {
   }
 }
 
-/* ==============================
-   RÉPONSE D'ERREUR
-============================== */
-
-app.use((req, res, next) => {
-  res.setHeader("Cache-Control", "no-store");
-  next();
-});
-
-/* ==============================
-   ACCUEIL API
-============================== */
+/* =================================
+   ROUTE D'ACCUEIL API
+================================= */
 
 app.get("/api", (req, res) => {
   res.json({
     success: true,
     application: "GENESIX",
     creator: "Jason Aloma 🇨🇩",
+    message: "Bienvenue sur l'API GENESIX.",
     version: "1.0.0",
-    message: "GENESIX API opérationnelle."
+    status: "online"
   });
 });
 
-/* ==============================
+/* =================================
    TEST DU SERVEUR
-============================== */
+================================= */
 
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    server: "online",
-    application: "GENESIX",
-    database: "Firebase Realtime Database",
+    status: "healthy",
     timestamp: new Date().toISOString()
   });
 });
 
-/* ==============================
-   UTILISATEUR CONNECTÉ
-============================== */
+/* =================================
+   PROFIL UTILISATEUR
+================================= */
 
-app.get(
-  "/api/auth/me",
-  authenticate,
-  async (req, res) => {
-    try {
-      const snapshot = await adminDatabase
-        .ref(`users/${req.user.uid}`)
-        .get();
+app.get("/api/users/me", authenticate, async (req, res) => {
+  try {
+    const snapshot = await adminDatabase
+      .ref(`users/${req.user.uid}`)
+      .once("value");
 
-      if (!snapshot.exists()) {
-        return res.status(404).json({
-          success: false,
-          message: "Profil utilisateur introuvable."
-        });
-      }
-
-      res.json({
-        success: true,
-        user: {
-          uid: req.user.uid,
-          ...snapshot.val()
-        }
-      });
-
-    } catch (error) {
-      console.error(error);
-
-      res.status(500).json({
+    if (!snapshot.exists()) {
+      return res.status(404).json({
         success: false,
-        message: "Impossible de charger le profil."
+        message: "Profil utilisateur introuvable."
       });
     }
+
+    return res.json({
+      success: true,
+      user: snapshot.val()
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Impossible de récupérer le profil."
+    });
   }
-);
+});
 
-/* ==============================
-   MODIFIER SON PROFIL
-============================== */
+/* =================================
+   RECHERCHE UTILISATEURS
+================================= */
 
-app.patch(
-  "/api/users/me",
-  authenticate,
-  async (req, res) => {
-    try {
-      const allowedFields = [
-        "prenom",
-        "nom",
-        "username",
-        "photo",
-        "bio",
-        "ville"
-      ];
+app.get("/api/users/search", authenticate, async (req, res) => {
+  try {
+    const query = String(req.query.q || "")
+      .trim()
+      .toLowerCase();
 
-      const updates = {};
-
-      for (const field of allowedFields) {
-        if (req.body[field] !== undefined) {
-          if (
-            typeof req.body[field] !== "string" ||
-            req.body[field].length > 500
-          ) {
-            return res.status(400).json({
-              success: false,
-              message: `Champ invalide : ${field}`
-            });
-          }
-
-          updates[field] = req.body[field].trim();
-        }
-      }
-
-      if (Object.keys(updates).length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: "Aucune modification fournie."
-        });
-      }
-
-      updates.updatedAt =
-        admin.database.ServerValue.TIMESTAMP;
-
-      await adminDatabase
-        .ref(`users/${req.user.uid}`)
-        .update(updates);
-
-      res.json({
-        success: true,
-        message: "Profil mis à jour.",
-        updates
-      });
-
-    } catch (error) {
-      console.error(error);
-
-      res.status(500).json({
+    if (query.length < 2 || query.length > 40) {
+      return res.status(400).json({
         success: false,
-        message: "Erreur pendant la modification."
+        message: "Recherche invalide."
       });
     }
-  }
-);
 
-/* ==============================
-   LISTE UTILISATEURS ADMIN
-============================== */
+    const snapshot = await adminDatabase
+      .ref("users")
+      .orderByChild("usernameLower")
+      .startAt(query)
+      .endAt(query + "\uf8ff")
+      .limitToFirst(20)
+      .once("value");
+
+    const users = [];
+
+    snapshot.forEach(child => {
+      if (child.key !== req.user.uid) {
+        const user = child.val() || {};
+
+        users.push({
+          uid: child.key,
+          username: user.username || "",
+          displayName: user.displayName || "",
+          photoURL: user.photoURL || null,
+          online: user.online === true
+        });
+      }
+    });
+
+    return res.json({
+      success: true,
+      users
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Erreur pendant la recherche."
+    });
+  }
+});
+
+/* =================================
+   ADMINISTRATION
+================================= */
 
 app.get(
-  "/api/admin/users",
+  "/api/admin/check",
   authenticate,
   requireAdmin,
-  async (req, res) => {
-    try {
-      const snapshot = await adminDatabase
-        .ref("users")
-        .get();
-
-      const users = [];
-
-      if (snapshot.exists()) {
-        snapshot.forEach(child => {
-          const user = child.val();
-
-          users.push({
-            uid: child.key,
-            prenom: user.prenom || "",
-            nom: user.nom || "",
-            username: user.username || "",
-            photo: user.photo || "",
-            ville: user.ville || "",
-            createdAt: user.createdAt || null,
-            active: user.active !== false
-          });
-        });
-      }
-
-      res.json({
-        success: true,
-        total: users.length,
-        users
-      });
-
-    } catch (error) {
-      console.error(error);
-
-      res.status(500).json({
-        success: false,
-        message: "Impossible de récupérer les utilisateurs."
-      });
-    }
+  (req, res) => {
+    res.json({
+      success: true,
+      admin: true,
+      uid: req.user.uid
+    });
   }
 );
 
-/* ==============================
-   ERREUR 404
-============================== */
+/* =================================
+   ROUTE 404
+================================= */
 
-app.use("/api", (req, res) => {
+app.use((req, res) => {
   res.status(404).json({
     success: false,
     message: "Route API introuvable."
   });
 });
 
-/* ==============================
-   ERREURS GLOBALES
-============================== */
+/* =================================
+   GESTION DES ERREURS
+================================= */
 
 app.use((error, req, res, next) => {
-  console.error("GENESIX ERROR:", error);
+  console.error("GENESIX API:", error.message);
 
   if (res.headersSent) {
     return next(error);
