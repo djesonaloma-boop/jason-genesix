@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050914">
+<title>GENESIX — Admin</title>
+<style>
+:root{--bg:#050914;--surface:#0b1425;--surface2:#101e34;--text:#f4f8ff;--muted:#8293ad;--primary:#00cfff;--border:rgba(0,207,255,.15);--danger:#ff4757;--success:#12d6b4}
+body.white{--bg:#f3f6fb;--surface:#fff;--surface2:#edf1f7;--text:#142033;--muted:#77849a;--primary:#087bdb;--border:#e0e6ef}
+body.black{--bg:#000;--surface:#101010;--surface2:#1b1b1b;--text:#fff;--muted:#999;--primary:#00cfff;--border:#292929}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input{font-family:inherit}button{cursor:pointer}
+.app{max-width:650px;margin:auto;padding-bottom:100px}
+header{height:75px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#006dff,#00d4ff);display:grid;place-items:center;color:#fff;font-size:25px;font-weight:bold}
+h1{font-size:20px;letter-spacing:1px}h1 span{color:var(--primary)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.3px;margin-top:4px}
+.icon-btn{height:42px;width:42px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:13px;font-size:19px}
+.head{padding:22px 18px 10px}.head h2{font-size:26px}.head p{color:var(--muted);font-size:12px;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 18px}.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.search{margin:0 18px 14px;height:48px;display:flex;align-items:center;gap:10px;padding:0 15px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.search input{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:13px}.search input::placeholder{color:var(--muted)}
+.tabs{display:flex;gap:8px;padding:0 18px 14px;overflow-x:auto}.tabs button{padding:9px 15px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:12px;white-space:nowrap}.tabs button.active{background:linear-gradient(135deg,#0077ff,#00cfff);color:#fff;border:none}
+.list{padding:0 13px}.user{display:flex;align-items:center;gap:12px;padding:13px 7px;border-bottom:1px solid var(--border);cursor:pointer}.avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;background:var(--surface2);flex-shrink:0}.info{flex:1;min-width:0}.info b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info span{font-size:11px;color:var(--muted);display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badge{font-size:10px;padding:5px 9px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}.badge.online{background:rgba(18,214,180,.15);color:var(--success);border-color:rgba(18,214,180,.3)}.badge.admin{background:rgba(0,207,255,.15);color:var(--primary);border-color:rgba(0,207,255,.3)}
+.center{text-align:center;color:var(--muted);padding:40px 20px;font-size:12px;line-height:1.8}.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}@keyframes spin{to{transform:rotate(360deg)}}
+.logout{width:calc(100% - 36px);margin:18px;padding:15px;border:0;border-radius:13px;background:var(--danger);color:#fff;font-weight:bold;font-size:13px}
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:20px;line-height:1.8}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;min-height:76px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:10;padding:10px 3px calc(10px + env(safe-area-inset-bottom))}.nav-item{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px}.nav-item b{font-size:21px}.nav-item.active{color:var(--primary)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">G</div><div><h1>GENE<span>SIX</span></h1><small>ADMIN • JASON ALOMA</small></div></div><button class="icon-btn" onclick="location.replace('discussions.html')">🏠</button></header>
+<div class="head"><h2>🛡️ Administration</h2><p id="adminEmail">Vérification admin...</p></div>
+<div class="stats">
+<div class="stat"><b id="totalUsers">0</b><span>Utilisateurs</span></div>
+<div class="stat"><b id="onlineUsers">0</b><span>En ligne</span></div>
+<div class="stat"><b id="todayUsers">0</b><span>Aujourd'hui</span></div>
+</div>
+<div class="search"><span>⌕</span><input id="searchInput" placeholder="Rechercher un utilisateur..."></div>
+<div class="tabs"><button class="active" data-filter="all">Tous</button><button data-filter="online">En ligne</button><button data-filter="recent">Récents</button></div>
+<div class="list" id="userList"><div class="center"><div class="spinner"></div>Chargement des utilisateurs...</div></div>
+<button class="logout" id="logoutBtn">🚪 Se déconnecter</button>
+<div class="footer"><strong>GENESIX</strong> · Admin uniquement<br>Kinshasa · RDC</div>
+</div>
+<nav class="bottom-nav">
+<a class="nav-item" href="discussions.html"><b>💬</b>Messages</a>
+<a class="nav-item" href="contacts.html"><b>👥</b>Contacts</a>
+<a class="nav-item" href="appels.html"><b>☎</b>Appels</a>
+<a class="nav-item" href="profil.html"><b>◎</b>Profil</a>
+<a class="nav-item active" href="admin.html"><b>🛡️</b>Admin</a>
+</nav>
+
+<script>
+const theme=localStorage.getItem("genesix_theme")||"dark";
+if(["white","black"].includes(theme))document.body.classList.add(theme);
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
+  authDomain: "genesix-81b12.firebaseapp.com",
+  databaseURL: "https://genesix-81b12-default-rtdb.firebaseio.com",
+  projectId: "genesix-81b12",
+  storageBucket: "genesix-81b12.firebasestorage.app",
+  messagingSenderId: "510952368030",
+  appId: "1:510952368030:web:f4eafb07b6504008a4588f",
+  measurementId: "G-9WG19JG7RC"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const listEl = document.getElementById("userList");
+const searchInput = document.getElementById("searchInput");
+let allUsers = [];
+let filter = "all";
+let myUid = null;
+
+const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  let users = allUsers.filter(u=>{
+    const okSearch = (u.prenom+" "+u.nom+" "+u.username+" "+u.email).toLowerCase().includes(q);
+    const okFilter = filter==="all" || (filter==="online" && u.online) || (filter==="recent" && (Date.now() - (u.createdAt||0) < 24*60*60*1000));
+    return okSearch && okFilter;
+  });
+  users.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  document.getElementById("totalUsers").textContent = allUsers.length;
+  document.getElementById("onlineUsers").textContent = allUsers.filter(u=>u.online).length;
+  document.getElementById("todayUsers").textContent = allUsers.filter(u=> (Date.now()-(u.createdAt||0) < 24*60*60*1000)).length;
+  if(users.length===0){
+    listEl.innerHTML = `<div class="center">Aucun utilisateur trouvé.</div>`;
+    return;
+  }
+  listEl.innerHTML = "";
+  users.forEach(u=>{
+    const div=document.createElement("div");
+    div.className="user";
+    const avatar = u.photo || "https://ui-avatars.com/api/?name="+encodeURIComponent((u.prenom||"G")+" "+(u.nom||""))+"&background=087bff&color=fff";
+    const isMe = u.uid===myUid;
+    div.innerHTML = `
+      <img class="avatar" src="${safe(avatar)}" onerror="this.src='https://ui-avatars.com/api/?name=G&background=087bff&color=fff'">
+      <div class="info"><b>${safe(u.prenom||"")+" "+safe(u.nom||"")} ${isMe?"(Toi)":""}</b><span>@${safe(u.username||"")} • ${safe(u.email||"")} • ${safe(u.ville||u.city||"")}</span></div>
+      <span class="badge ${u.online?"online":""}">${u.online?"● En ligne":"○ Hors ligne"}</span>
+    `;
+    div.addEventListener("click", ()=>{ location.replace("profil.html?uid="+encodeURIComponent(u.uid)); });
+    listEl.appendChild(div);
+  });
+}
+
+async function loadAdmin(){
+  const user = auth.currentUser;
+  if(!user) return;
+  myUid = user.uid;
+  document.getElementById("adminEmail").textContent = "Connecté : " + user.email + " • Admin GENESIX";
+  try{
+    const token = await user.getIdToken();
+    // Appel à TON backend : /api/admin/users (il vérifie GENESIX_ADMIN_UIDS)
+    const res = await fetch("/api/admin/users", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if(!res.ok){
+      // Pas admin -> on te renvoie sur Discussions
+      if(res.status===403){
+        alert("Accès réservé aux administrateurs.");
+        location.replace("discussions.html");
+        return;
+      }
+      throw new Error(data.message || "Erreur");
+    }
+    allUsers = data.users || [];
+    render();
+  }catch(err){
+    console.error(err);
+    listEl.innerHTML = `<div class="center">❌ Impossible de charger les utilisateurs.<br>${safe(err.message)}<br><br>Vérifie que ton UID est dans GENESIX_ADMIN_UIDS sur Vercel.</div>`;
+  }
+}
+
+// BLOQUEUR DE RETOUR : tu restes sur Admin
+history.pushState(null,"",location.href);
+window.addEventListener("popstate", ()=>{ history.pushState(null,"",location.href); });
+
+onAuthStateChanged(auth, (user)=>{
+  if(!user){ location.replace("login.html"); return; }
+  loadAdmin();
+});
+
+searchInput.addEventListener("input", render);
+document.querySelectorAll(".tabs button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    filter=b.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async ()=>{
+  if(!confirm("Se déconnecter de l'Admin ?")) return;
+  await signOut(auth);
+  location.replace("login.html");
+});
+</script>
+</body>
+</html>
