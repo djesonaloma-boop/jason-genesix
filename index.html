@@ -81,7 +81,6 @@ footer strong{color:var(--accent2)}
 })();
 </script>
 
-<!-- C'EST ICI LE FIX : SI TU AS DÉJÀ UN COMPTE, ON T'ENVOIE DIRECT SUR DISCUSSIONS -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -89,6 +88,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 const firebaseConfig = {
   apiKey: "AIzaSyC27jn9ieCDcncnhC0FTrhVpgcppGeVDPY",
   authDomain: "genesix-81b12.firebaseapp.com",
+  databaseURL: "https://genesix-81b12-default-rtdb.firebaseio.com",
   projectId: "genesix-81b12",
   storageBucket: "genesix-81b12.firebasestorage.app",
   messagingSenderId: "510952368030",
@@ -100,14 +100,16 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const btn = document.getElementById("continueBtn");
 
+let redirected = false;
+
 onAuthStateChanged(auth, (user)=>{
-  if(user){
-    // Tu as déjà un compte et tu es connecté -> on ne te montre pas Bienvenue
+  if(user && !redirected){
+    redirected = true;
     btn.textContent = "Aller à mes Discussions ➜";
     btn.href = "discussions.html";
-    // Redirection automatique après 0.5 sec, comme WhatsApp
-    setTimeout(()=>{ location.replace("discussions.html"); }, 500);
-  } else {
+    // On efface Bienvenue de l'historique -> Retour ne revient plus ici
+    location.replace("discussions.html");
+  } else if(!user){
     btn.href = "login.html";
   }
 });
