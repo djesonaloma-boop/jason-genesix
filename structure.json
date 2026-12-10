@@ -1,0 +1,50 @@
+{
+  "firestore": {
+    "users/{uid}": {
+      "uid": "string",
+      "firstName": "string",
+      "lastName": "string",
+      "name": "string",
+      "username": "string",
+      "email": "string",
+      "phone": "string",
+      "country": "string",
+      "city": "string",
+      "photoURL": "string",
+      "bio": "string",
+      "points": 100,
+      "balance": 0,
+      "commissions": 0,
+      "gains": 0,
+      "online": true,
+      "active": true,
+      "createdAt": "timestamp",
+      "lastSeen": "timestamp"
+    },
+    "chats/{chatId}": {
+      "members": [
+        "uid1",
+        "uid2"
+      ],
+      "type": "private",
+      "lastMessage": "string",
+      "lastMessageTime": "timestamp"
+    },
+    "status/{statusId}": {
+      "authorId": "uid",
+      "text": "string",
+      "createdAt": "timestamp"
+    },
+    "calls/{callId}": {
+      "callerId": "uid",
+      "participants": [
+        "uid1",
+        "uid2"
+      ],
+      "status": "ringing",
+      "createdAt": "timestamp"
+    }
+  },
+  "realtimeDatabase": "Utilisée uniquement par les fonctions annexes qui importent le module assets/js/firebase.js. Les profils principaux, discussions, statuts et appels des pages existantes utilisent Cloud Firestore.",
+  "admin": "Ne pas stocker le code admin dans Firestore, HTML ou JavaScript public. Variables serveur uniquement."
+}
